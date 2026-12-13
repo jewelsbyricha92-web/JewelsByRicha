@@ -101,10 +101,12 @@ export function ProductClient({ product }: { product: Product }) {
         <div className="px-5 md:px-0">
           <p className="eyebrow">{cat?.name}</p>
           <h1 className="mt-2 font-serif text-[2rem] font-light leading-tight md:text-5xl">{product.name}</h1>
-          <div className="mt-3 flex items-center gap-2 text-sm text-muted">
-            <span className="flex">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className={cn("h-4 w-4", i < Math.round(product.rating) ? "fill-gold text-gold" : "text-line")} />)}</span>
-            {product.rating} · {product.reviewCount} reviews
-          </div>
+          {product.reviewCount > 0 && (
+            <div className="mt-3 flex items-center gap-2 text-sm text-muted">
+              <span className="flex">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className={cn("h-4 w-4", i < Math.round(product.rating) ? "fill-gold text-gold" : "text-line")} />)}</span>
+              {product.rating} · {product.reviewCount} reviews
+            </div>
+          )}
 
           <div className="mt-5 flex flex-wrap items-baseline gap-3">
             <span className="text-3xl font-medium tracking-tight">{formatPrice(product.price)}</span>
@@ -159,7 +161,7 @@ export function ProductClient({ product }: { product: Product }) {
           </div>
 
           <div className="mt-2">
-            {sections.map(([t, body]) => (
+            {sections.filter(([, body]) => body.trim()).map(([t, body]) => (
               <div key={t} className="border-b border-line/70">
                 <button onClick={() => setOpen(open === t ? null : t)} className="flex w-full items-center justify-between py-4 text-left text-[11.5px] font-semibold uppercase tracking-[0.2em]">
                   {t}

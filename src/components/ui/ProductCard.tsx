@@ -78,9 +78,11 @@ export function ProductCard({ product, dark = false }: { product: Product; dark?
           <span className={cn("font-medium tracking-wide", dark ? "text-ivory" : "text-ink")}>{formatPrice(product.price)}</span>
           {product.originalPrice && <span className={cn("text-[11px] line-through", dark ? "text-[#e8cca0]/50" : "text-muted/60")}>{formatPrice(product.originalPrice)}</span>}
         </div>
-        <div className={cn("mt-1.5 flex items-center justify-center gap-1 text-[11px]", dark ? "text-ivory/70" : "text-muted")}>
-          <Star className="h-3 w-3 fill-gold text-gold" /> {product.rating} <span className="opacity-50">({product.reviewCount})</span>
-        </div>
+        {product.reviewCount > 0 && (
+          <div className={cn("mt-1.5 flex items-center justify-center gap-1 text-[11px]", dark ? "text-ivory/70" : "text-muted")}>
+            <Star className="h-3 w-3 fill-gold text-gold" /> {product.rating} <span className="opacity-50">({product.reviewCount})</span>
+          </div>
+        )}
       </div>
     </div>
   );
