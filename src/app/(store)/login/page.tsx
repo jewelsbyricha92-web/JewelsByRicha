@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Droplets, Gem, Gift, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/client/api";
 import { HERO } from "@/data/images";
+import { IMG, sized } from "@/lib/image";
 
 type Mode = "login" | "register" | "forgot";
 
@@ -78,7 +79,7 @@ function LoginInner() {
     <div className="grid min-h-[calc(100svh-6rem)] lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink lg:block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={HERO.necklace} alt="" className="absolute inset-0 h-full w-full object-cover object-[62%_50%] opacity-80" />
+        <img src={sized(HERO.necklace, IMG.full)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[62%_50%] opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-ink/10" />
         <div className="absolute inset-x-0 bottom-0 p-12 text-ivory">
           <p className="eyebrow !text-gold-light">Jewels by Richa</p>
@@ -95,7 +96,7 @@ function LoginInner() {
       <div className="flex items-center justify-center px-5 py-12 md:py-16">
         <div className="w-full max-w-md">
           <div className="text-center">
-            <Image src="/logo.png" alt="" width={72} height={72} className="mx-auto rounded-full lg:hidden" />
+            <Image src="/logo-sm.png" alt="" width={72} height={72} className="mx-auto rounded-full lg:hidden" />
             <p className="eyebrow mt-4 lg:mt-0">{mode === "login" ? "Welcome back" : mode === "register" ? "Join the family" : "No worries"}</p>
             <h1 className="mt-2 font-serif text-4xl font-light md:text-5xl">{title}</h1>
           </div>

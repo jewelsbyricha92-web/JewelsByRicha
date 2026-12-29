@@ -1,3 +1,4 @@
+import { refreshStorefront } from "@/lib/server/revalidate";
 import prisma from "@/lib/db";
 import { ApiError, body, clientIp, handle, ok, rateLimit, requireAdmin } from "@/lib/server/api";
 import { productSchema, slugify } from "@/lib/server/admin-schemas";
@@ -35,6 +36,7 @@ export const PUT = handle(async (req: Request, ctx: { params: Promise<{ id: stri
       include: { images: true },
     });
   });
+  refreshStorefront();
   return ok({ product: toProduct(updated) });
 });
 
@@ -46,5 +48,6 @@ export const DELETE = handle(async (req: Request, ctx: { params: Promise<{ id: s
   await prisma.product.delete({ where: { id } }).catch(() => {
     throw new ApiError(404, "Product not found");
   });
+  refreshStorefront();
   return ok({ ok: true });
 });

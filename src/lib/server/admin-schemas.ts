@@ -61,7 +61,7 @@ export const settingsSchema = z.object({
   freeShippingThreshold: z.number().int().min(0).max(1_000_000),
   shippingFee: z.number().int().min(0).max(10_000),
   contactEmail: z.string().trim().email().max(160),
-  contactPhone: z.string().trim().min(5).max(30),
+  contactPhone: z.string().trim().max(30).refine((v) => v === "" || v.length >= 5, "Enter a full phone number, or leave it empty"),
   businessHours: z.string().trim().max(160),
   instagram: z.string().trim().max(60).regex(/^[A-Za-z0-9._]*$/, "Instagram handle without @"),
   lowStockThreshold: z.number().int().min(0).max(1000),

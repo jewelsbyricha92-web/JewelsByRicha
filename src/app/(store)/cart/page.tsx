@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Droplets, Gift, ShieldCheck, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { ProductVisual } from "@/components/ui/ProductVisual";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
+import { MAX_PER_ITEM, toFreeShipping } from "@/lib/pricing";
 import { ProductGrid } from "@/components/ui/ProductCard";
 import { CheckoutSteps } from "@/components/ui/CheckoutSteps";
 import { formatPrice } from "@/lib/utils";
@@ -36,9 +37,9 @@ export default function CartPage() {
       </div>
     );
 
-  const shipping = subtotal >= settings.freeShippingThreshold ? 0 : settings.shippingFee;
-  const remaining = Math.max(settings.freeShippingThreshold - subtotal, 0);
-  const pct = Math.min((subtotal / settings.freeShippingThreshold) * 100, 100);
+  const remaining = toFreeShipping(subtotal, settings);
+  const shipping = remaining > 0 ? settings.shippingFee : 0;
+  const pct = remaining > 0 ? (subtotal / settings.freeShippingThreshold) * 100 : 100;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-8 md:px-8 md:pb-20 md:pt-12">
@@ -73,7 +74,7 @@ export default function CartPage() {
                     {product.originalPrice && <span className="text-xs text-muted line-through">{formatPrice(product.originalPrice)}</span>}
                   </div>
                   <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-                    <QuantitySelector value={quantity} max={product.stock} onChange={(q) => updateQuantity(product.id, q)} />
+                    <QuantitySelector value={quantity} max={Math.min(product.stock, MAX_PER_ITEM)} onChange={(q) => updateQuantity(product.id, q)} />
                     <span className="text-lg font-medium">{formatPrice(product.price * quantity)}</span>
                   </div>
                   <button onClick={() => removeFromCart(product.id)} className="mt-3 flex items-center gap-1.5 self-start text-xs text-muted hover:text-red-700">

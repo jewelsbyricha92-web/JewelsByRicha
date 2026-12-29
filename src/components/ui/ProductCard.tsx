@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
+import { useState } from "react";
 import { Heart, Plus, ShoppingBag, Star } from "lucide-react";
 import type { Product } from "@/types/shop";
 import { useCart } from "@/context/CartContext";
@@ -17,15 +18,17 @@ export function ProductCard({ product, dark = false }: { product: Product; dark?
   const off = discountPct(product.price, product.originalPrice);
   const soldOut = product.stock <= 0;
   const cat = getCategory(product.categoryId);
+  // the second photo is only fetched once a mouse actually hovers (phones have no hover, so never there)
+  const [hovered, setHovered] = useState(false);
 
   return (
     <div className="group relative">
       <div className={cn("relative aspect-[4/5] overflow-hidden transition-all duration-500", dark ? "bg-[#251a11] ring-1 ring-[#c49e49]/30 group-hover:ring-[#d4ae58]/60 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.5)]" : "bg-blush-soft/80")}>
-        <Link href={`/product/${product.slug}`} className="absolute inset-0" aria-label={product.name}>
+        <Link href={`/product/${product.slug}`} className="absolute inset-0" aria-label={product.name} onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}>
           <div className="absolute inset-0 transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]">
             <ProductVisual product={product} />
           </div>
-          {product.images[1] && (
+          {hovered && product.images[1] && (
             <div className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100">
               <ProductVisual product={product} index={1} />
             </div>

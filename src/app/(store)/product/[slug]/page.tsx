@@ -5,6 +5,11 @@ import { ProductClient } from "@/components/product/ProductClient";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Nothing is built up front; each product page is cached the first time it is visited. */
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await findProductBySlug(slug);

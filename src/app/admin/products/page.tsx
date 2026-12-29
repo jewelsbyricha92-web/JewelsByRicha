@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useAdmin } from "@/context/AdminContext";
@@ -61,7 +61,7 @@ export default function AdminProducts() {
             {!list.loading && list.items.length === 0 && <li className="py-12 text-center text-sm text-muted">No products match your filters.</li>}
             {list.items.map((p) => (
               <li key={p.id} className="flex gap-3 p-4">
-                <Link href={`/admin/products/${p.id}`} className="h-20 w-16 shrink-0 overflow-hidden rounded bg-cream"><ProductVisual product={p} /></Link>
+                <Link href={`/admin/products/${p.id}`} className="h-20 w-16 shrink-0 overflow-hidden rounded bg-cream"><ProductVisual product={p} size="thumb" /></Link>
                 <div className="min-w-0 flex-1">
                   <Link href={`/admin/products/${p.id}`} className="block truncate font-medium">{p.name}</Link>
                   <div className="text-xs text-muted">{categories.find((c) => c.id === p.categoryId)?.name}</div>
@@ -90,7 +90,7 @@ export default function AdminProducts() {
                   <tr key={p.id} className="hover:bg-cream/40">
                     <td className="a-td">
                       <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3">
-                        <div className="h-12 w-10 shrink-0 overflow-hidden rounded bg-cream"><ProductVisual product={p} /></div>
+                        <div className="h-12 w-10 shrink-0 overflow-hidden rounded bg-cream"><ProductVisual product={p} size="thumb" /></div>
                         <span className="font-medium hover:text-gold-deep">{p.name}</span>
                       </Link>
                     </td>

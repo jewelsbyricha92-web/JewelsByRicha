@@ -16,6 +16,24 @@ interface PayInit {
   phone?: string;
 }
 
+const CHECKOUT_JS = "https://checkout.razorpay.com/v1/checkout.js";
+
+/** Adds Razorpay's script the first time it is needed. */
+export function loadRazorpay(): Promise<void> {
+  if (window.Razorpay) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = CHECKOUT_JS;
+    const fail = () => {
+      s.remove(); // so the next attempt tries again
+      reject(new Error("The payment window could not load. Please check your connection and try again."));
+    };
+    s.onload = () => (window.Razorpay ? resolve() : fail());
+    s.onerror = fail;
+    document.body.appendChild(s);
+  });
+}
+
 /** Opens the payment window for an existing unpaid online order. Resolves true when paid, false when dismissed. */
 export async function payForOrder(orderNumber: string, token?: string): Promise<boolean> {
   const pay = await api<PayInit>("/api/payments/create-order", { method: "POST", body: { orderNumber, token } });
@@ -23,7 +41,7 @@ export async function payForOrder(orderNumber: string, token?: string): Promise<
     await api("/api/payments/verify", { method: "POST", body: { orderNumber, token } });
     return true;
   }
-  if (!window.Razorpay) throw new Error("The payment window could not load. Please refresh and try again.");
+  await loadRazorpay();
   return new Promise<boolean>((resolve, reject) => {
     const rz = new window.Razorpay!({
       key: pay.keyId,

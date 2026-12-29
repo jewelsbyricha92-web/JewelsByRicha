@@ -18,6 +18,23 @@ const options = (cookieName: string, maxAge: number): SessionOptions => ({
 export const customerSession = async () => getIronSession<SessionData>(await cookies(), options("jbr_session", 60 * 60 * 24 * 14));
 export const adminSession = async () => getIronSession<SessionData>(await cookies(), options("jbr_admin", 60 * 60 * 12));
 
+/** Readable (not secret) marker so the browser only asks "who am I" when somebody is actually signed in. */
+export const SIGNED_IN_HINT = "jbr_signed";
+
+export async function setSignedInHint(on: boolean) {
+  const jar = await cookies();
+  if (on) jar.set(SIGNED_IN_HINT, "1", { secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 14 });
+  else if (jar.has(SIGNED_IN_HINT)) jar.delete(SIGNED_IN_HINT);
+}
+
+export async function startCustomerSession(userId: string) {
+  const s = await customerSession();
+  s.userId = userId;
+  s.role = "CUSTOMER";
+  await s.save();
+  await setSignedInHint(true);
+}
+
 /** The signed-in customer, or null. The account must still exist. */
 export async function getCustomer(): Promise<SessionUser | null> {
   const s = await customerSession();

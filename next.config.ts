@@ -20,7 +20,9 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Photos are already sized and compressed by Cloudinary, so the host's image optimiser is not used (no extra usage).
   images: {
+    unoptimized: true,
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
   async headers() {

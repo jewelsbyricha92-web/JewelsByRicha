@@ -1,3 +1,4 @@
+import { refreshStorefront } from "@/lib/server/revalidate";
 import prisma from "@/lib/db";
 import { ApiError, body, handle, ok, requireAdmin } from "@/lib/server/api";
 import { categorySchema, slugify } from "@/lib/server/admin-schemas";
@@ -22,6 +23,7 @@ export const PUT = handle(async (req: Request, ctx: { params: Promise<{ id: stri
     if (existing.collectionId !== input.collectionId) await tx.product.updateMany({ where: { categoryId: id }, data: { collectionId: input.collectionId } });
     return tx.category.update({ where: { id }, data: { name: input.name, slug, collectionId: input.collectionId, description: input.description, artKind: input.kind, sortOrder: input.sortOrder, active: input.active, showOnHome: input.showOnHome } });
   });
+  refreshStorefront();
   return ok({ category: toCategory(c) });
 });
 
@@ -33,5 +35,6 @@ export const DELETE = handle(async (_req: Request, ctx: { params: Promise<{ id: 
   await prisma.category.delete({ where: { id } }).catch(() => {
     throw new ApiError(404, "Category not found");
   });
+  refreshStorefront();
   return ok({ ok: true });
 });

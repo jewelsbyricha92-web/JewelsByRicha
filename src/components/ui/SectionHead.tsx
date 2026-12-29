@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 
 export function SectionHead({ eyebrow, title, action, align = "center", dark = false }: { eyebrow: string; title: React.ReactNode; action?: { label: string; href: string }; align?: "center" | "left"; dark?: boolean }) {
   return (

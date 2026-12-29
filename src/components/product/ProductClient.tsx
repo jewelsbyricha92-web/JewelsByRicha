@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Droplets, Heart, RefreshCcw, ShieldCheck, Star, Truck } from "lucide-react";
@@ -12,6 +12,7 @@ import { ProductGrid } from "@/components/ui/ProductCard";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { cn, discountPct, formatPrice } from "@/lib/utils";
 import type { Product } from "@/types/shop";
+import { freeShippingText, MAX_PER_ITEM } from "@/lib/pricing";
 
 export function ProductClient({ product }: { product: Product }) {
   const { products, getCategory, collections, settings } = useCatalog();
@@ -36,7 +37,7 @@ export function ProductClient({ product }: { product: Product }) {
     ["Description", product.description],
     ["Material & finish", product.material],
     ["Care instructions", product.careInstructions],
-    ["Shipping & replacement", `Ships within 1–2 business days across India. Free shipping on orders above ₹${settings.freeShippingThreshold.toLocaleString("en-IN")}. All orders are prepaid and are not eligible for cancellation or return; a damaged piece is replaced free of charge (an unboxing video is required).`],
+    ["Shipping & replacement", `Dispatched within 1–2 business days; delivery time depends on your delivery address. We ship across India. ${freeShippingText(settings)}. All orders are prepaid and are not eligible for cancellation or return; a damaged piece is replaced free of charge (an unboxing video is required).`],
   ];
 
   const onScroll = () => {
@@ -63,14 +64,14 @@ export function ProductClient({ product }: { product: Product }) {
                 className={cn("aspect-[4/5] overflow-hidden border bg-cream transition", img === i ? "border-gold" : "border-transparent opacity-70 hover:opacity-100")}
                 aria-label={`View image ${i + 1}`}
               >
-                <ProductVisual product={product} index={i} />
+                <ProductVisual product={product} index={i} size="thumb" />
               </button>
             ))}
           </div>
 
           {/* desktop main */}
           <div className="relative hidden aspect-[4/5] flex-1 overflow-hidden bg-cream md:block">
-            <ProductVisual product={product} index={img} />
+            <ProductVisual product={product} index={img} size="full" />
             {(product.badge || off > 0) && (
               <span className="absolute left-4 top-4 bg-ivory/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em]">{product.badge ?? `${off}% off`}</span>
             )}
@@ -81,7 +82,7 @@ export function ProductClient({ product }: { product: Product }) {
             <div ref={rail} onScroll={onScroll} className="hide-scrollbar flex snap-x snap-mandatory overflow-x-auto">
               {slides.map((i) => (
                 <div key={i} className="aspect-[4/5] w-full shrink-0 snap-center bg-cream">
-                  <ProductVisual product={product} index={i} />
+                  <ProductVisual product={product} index={i} size="full" />
                 </div>
               ))}
             </div>
@@ -117,7 +118,7 @@ export function ProductClient({ product }: { product: Product }) {
               </>
             )}
           </div>
-          <p className="mt-1 text-xs text-muted/80">Inclusive of all taxes · Free shipping above ₹999</p>
+          <p className="mt-1 text-xs text-muted/80">Inclusive of all taxes · {freeShippingText(settings)}</p>
 
           <p className="mt-6 leading-relaxed text-ink-soft/90">{product.shortDescription}</p>
 
@@ -128,7 +129,7 @@ export function ProductClient({ product }: { product: Product }) {
           </ul>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <QuantitySelector value={qty} onChange={(n) => setQty(Math.max(1, n))} max={Math.max(product.stock, 1)} />
+            <QuantitySelector value={qty} onChange={(n) => setQty(Math.max(1, n))} max={Math.max(Math.min(product.stock, MAX_PER_ITEM), 1)} />
             <span className={cn("text-xs", soldOut ? "text-red-700" : product.stock <= 5 ? "text-gold-deep" : "text-muted/80")}>
               {soldOut ? "Currently sold out" : product.stock <= 5 ? `Only ${product.stock} left` : "In stock"}
             </span>

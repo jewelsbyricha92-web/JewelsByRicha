@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
+import { IMG, sized } from "@/lib/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, X } from "lucide-react";
@@ -33,6 +34,28 @@ const BLANK = (categoryId: string, collectionId: string): Product => ({
   createdAt: new Date().toISOString(),
 });
 
+/**
+ * Shrinks a photo in the browser before uploading: phone photos are often 5-10 MB, and the hosting rejects
+ * requests over about 4.5 MB. Small files are sent as they are.
+ */
+async function shrink(file: File): Promise<Blob> {
+  const MAX_EDGE = 1800;
+  if (file.size < 1_000_000) return file;
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (!bitmap) return file; // not a readable image: let the server explain
+  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return file;
+  ctx.fillStyle = "#fff"; // transparent PNGs would otherwise turn black as JPEG
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return new Promise((resolve) => canvas.toBlob((b) => resolve(b ?? file), "image/jpeg", 0.88));
+}
+
 export function ProductForm({ product }: { product?: Product }) {
   const { categories, collections, saveProduct } = useAdmin();
   const { showToast } = useToast();
@@ -56,7 +79,7 @@ export function ProductForm({ product }: { product?: Product }) {
       setUploading((n) => n + 1);
       try {
         const fd = new FormData();
-        fd.append("file", file);
+        fd.append("file", await shrink(file), file.name);
         const res = await fetch("/api/admin/upload", { method: "POST", body: fd, credentials: "same-origin" });
         const json = await res.json().catch(() => null);
         if (!res.ok || !json?.url) throw new Error(json?.error || "Upload failed");
@@ -126,7 +149,7 @@ export function ProductForm({ product }: { product?: Product }) {
               {p.images.map((src, i) => (
                 <div key={src + i} className="group relative aspect-[4/5] overflow-hidden rounded-lg border border-line bg-cream">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" className="h-full w-full object-cover" />
+                  <img src={sized(src, IMG.thumb)} alt="" loading="lazy" className="h-full w-full object-cover" />
                   {i === 0 && <span className="absolute left-1 top-1 rounded bg-ink/80 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-ivory">Cover</span>}
                   <button type="button" onClick={() => set("images", p.images.filter((_, j) => j !== i))} className="absolute right-1 top-1 rounded-full bg-ink/80 p-1 text-ivory" aria-label="Remove photo"><X className="h-3 w-3" /></button>
                   <div className="absolute inset-x-0 bottom-0 flex justify-between bg-ink/60 px-1 py-0.5 text-[11px] text-ivory opacity-0 transition group-hover:opacity-100">

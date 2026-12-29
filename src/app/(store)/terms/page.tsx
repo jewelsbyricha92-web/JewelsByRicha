@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { PolicyLayout } from "@/components/ui/PolicyLayout";
-import { getSettings } from "@/lib/server/settings";
-
-export const dynamic = "force-dynamic";
+import { getCatalogData } from "@/lib/server/catalog";
 
 export const metadata: Metadata = { title: "Terms & conditions" };
 
 export default async function TermsPage() {
-  const s = await getSettings();
+  const s = (await getCatalogData()).settings;
   return (
     <PolicyLayout eyebrow="Legal" title="Terms & conditions" intro="Please read these terms before you shop with Jewels by Richa. By using this website or placing an order, you agree to them.">
       <section>

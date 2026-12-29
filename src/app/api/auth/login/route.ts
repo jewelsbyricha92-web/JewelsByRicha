@@ -2,7 +2,7 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/db";
 import { ApiError, body, clientIp, emailSchema, handle, ok, rateLimit } from "@/lib/server/api";
-import { customerSession } from "@/lib/server/session";
+import { startCustomerSession } from "@/lib/server/session";
 
 const schema = z.object({ email: emailSchema, password: z.string().min(1).max(100) });
 
@@ -21,9 +21,6 @@ export const POST = handle(async (req: Request) => {
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await prisma.order.updateMany({ where: { email, userId: null }, data: { userId: user.id } });
 
-  const s = await customerSession();
-  s.userId = user.id;
-  s.role = "CUSTOMER";
-  await s.save();
+  await startCustomerSession(user.id);
   return ok({ user: { id: user.id, name: user.name, email: user.email, phone: user.phone ?? undefined } });
 });

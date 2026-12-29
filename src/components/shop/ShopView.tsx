@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useEffect, useMemo, useState } from "react";
 
 const PAGE_SIZE = 12;
@@ -9,6 +9,7 @@ import { useCatalog } from "@/context/CatalogContext";
 import { ProductGrid } from "@/components/ui/ProductCard";
 import { cn } from "@/lib/utils";
 import { HERO } from "@/data/images";
+import { IMG, sized } from "@/lib/image";
 import { categoryCover } from "@/lib/catalog";
 
 type Sort = "featured" | "price-asc" | "price-desc" | "newest" | "rating";
@@ -95,7 +96,7 @@ export function ShopView({
       {/* header */}
       <section className="relative isolate overflow-hidden bg-ink text-ivory">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={banner} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45" />
+        <img src={sized(banner, IMG.banner)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 to-ink/20" />
         <div className="mx-auto max-w-7xl px-5 py-12 text-center md:px-8 md:py-24">
           <nav className="mb-4 text-xs uppercase tracking-[0.2em] text-ivory/70">

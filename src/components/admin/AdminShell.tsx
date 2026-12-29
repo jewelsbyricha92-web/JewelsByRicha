@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ExternalLink, Layers, LayoutDashboard, LogOut, Menu, MessageSquare, Settings, ShoppingBag, ShoppingCart, Tag, Users, X } from "lucide-react";
@@ -51,7 +51,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       <aside className={cn("fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-ink text-ivory transition-transform lg:static lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
         <div className="flex h-16 items-center justify-between border-b border-ivory/10 px-5">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <Image src="/logo.png" alt="" width={36} height={36} className="rounded-full" />
+            <Image src="/logo-sm.png" alt="" width={36} height={36} className="rounded-full" />
             <span className="leading-none">
               <span className="block font-serif text-lg tracking-[0.2em]">JEWELS</span>
               <span className="text-[10px] uppercase tracking-[0.3em] text-gold-mid">Admin</span>

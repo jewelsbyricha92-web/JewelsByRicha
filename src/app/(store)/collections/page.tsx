@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { HERO } from "@/data/images";
+import { sized } from "@/lib/image";
 
 export const metadata: Metadata = {
   title: "Our Collections — Jewels by Richa",
@@ -57,7 +58,8 @@ export default function CollectionsPage() {
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#201714]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={col.img}
+                  src={sized(col.img, 800)}
+                  loading="lazy"
                   alt={col.name}
                   className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-108"
                 />

@@ -105,7 +105,8 @@ async function main() {
   ok((await anon.req("/api/checkout/email/verify", { method: "POST", body: { email: gEmail, otp: "000000" } })).status === 400, "wrong checkout code rejected");
   const gVer = await anon.req("/api/checkout/email/verify", { method: "POST", body: { email: gEmail, otp: gSent.json?.devOtp } });
   ok(gVer.status === 200 && !!gVer.json?.token, "correct checkout code returns a proof");
-  ok((await anon.req("/api/orders", { method: "POST", body: { lines, address, email: "someone.else@example.com", emailToken: gVer.json?.token } })).status === 403, "the proof only works for the email that was verified");
+  // a fresh client: the verified one is now signed in, and signed-in orders always use the account email
+  ok((await new Client().req("/api/orders", { method: "POST", body: { lines, address, email: "someone.else@example.com", emailToken: gVer.json?.token } })).status === 403, "the proof only works for the email that was verified");
   const gOrder = await anon.req("/api/orders", { method: "POST", body: { lines, address, email: gEmail, emailToken: gVer.json?.token } });
   ok(gOrder.status === 201 && gOrder.json.order.email === gEmail, "guest with a verified email can place an order", gOrder.text.slice(0, 160));
   if (gOrder.status === 201) await admin.req(`/api/admin/orders/${gOrder.json.order.id}`, { method: "PUT", body: { status: "CANCELLED" } });

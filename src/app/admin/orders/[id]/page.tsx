@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
+import { IMG, sized } from "@/lib/image";
 import { use, useCallback, useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useAdmin } from "@/context/AdminContext";
@@ -70,7 +71,7 @@ export default function AdminOrderDetail({ params }: { params: Promise<{ id: str
                     <tr key={`${i.productId}-${k}`}>
                       <td className="a-td font-medium">
                         <div className="flex items-center gap-3">
-                          {i.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={i.image} alt="" className="h-12 w-10 rounded object-cover" />}
+                          {i.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={sized(i.image, IMG.thumb)} alt="" loading="lazy" className="h-12 w-10 rounded object-cover" />}
                           {i.productId ? <Link href={`/admin/products/${i.productId}`} className="hover:text-gold-deep">{i.name}</Link> : i.name}
                         </div>
                       </td>

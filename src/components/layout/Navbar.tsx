@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import Image from "next/image";
 import { useState } from "react";
 import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
@@ -51,7 +51,7 @@ export function Navbar() {
 
         {/* logo */}
         <Link href="/" className="flex items-center gap-2.5" aria-label="Jewels by Richa — home">
-          <Image src="/logo.png" alt="Jewels by Richa" width={52} height={52} className="h-12 w-12 rounded-full md:h-[54px] md:w-[54px]" priority />
+          <Image src="/logo-sm.png" alt="Jewels by Richa" width={52} height={52} className="h-12 w-12 rounded-full md:h-[54px] md:w-[54px]" />
           <span className="hidden leading-none sm:block">
             <span className="block font-serif text-[1.3rem] font-light tracking-[0.35em]">JEWELS</span>
             <span className="-mt-0.5 block font-script text-[1.05rem] text-gold-deep">by Richa</span>

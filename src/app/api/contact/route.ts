@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { after } from "next/server";
 import prisma from "@/lib/db";
 import { body, clientIp, emailSchema, handle, ok, rateLimit } from "@/lib/server/api";
 import { sendContactNotification } from "@/lib/server/email";
@@ -11,6 +12,6 @@ export const POST = handle(async (req: Request) => {
   await rateLimit(`contact:${clientIp(req)}`, 5, 60 * 60);
   await prisma.contactMessage.create({ data: input });
   const s = await getSettings();
-  void sendContactNotification(s.contactEmail, input.name, input.email, input.message);
+  after(() => sendContactNotification(s.contactEmail, input.name, input.email, input.message));
   return ok({ ok: true }, { status: 201 });
 });

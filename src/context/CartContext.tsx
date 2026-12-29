@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Product } from "@/types/shop";
 import { useToast } from "./ToastContext";
 import { useCatalog } from "./CatalogContext";
+import { MAX_PER_ITEM } from "@/lib/pricing";
 
 export interface CartLine {
   productId: string;
@@ -28,6 +29,7 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | null>(null);
 const KEY = "jbr_cart_v1";
+const cap = (qty: number, stock: number) => Math.min(qty, MAX_PER_ITEM, Math.max(stock, 1));
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -51,8 +53,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     (p: Product, qty = 1) => {
       setLines((prev) => {
         const ex = prev.find((l) => l.productId === p.id);
-        if (ex) return prev.map((l) => (l.productId === p.id ? { ...l, quantity: Math.min(l.quantity + qty, Math.max(p.stock, 1)) } : l));
-        return [...prev, { productId: p.id, quantity: qty }];
+        if (ex) return prev.map((l) => (l.productId === p.id ? { ...l, quantity: cap(l.quantity + qty, p.stock) } : l));
+        return [...prev, { productId: p.id, quantity: cap(qty, p.stock) }];
       });
       showToast(`${p.name} added to bag`);
       setIsDrawerOpen(true);
@@ -61,7 +63,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
   const removeFromCart = useCallback((id: string) => setLines((l) => l.filter((x) => x.productId !== id)), []);
   const updateQuantity = useCallback(
-    (id: string, qty: number) => setLines((l) => (qty <= 0 ? l.filter((x) => x.productId !== id) : l.map((x) => (x.productId === id ? { ...x, quantity: qty } : x)))),
+    (id: string, qty: number) => setLines((l) => (qty <= 0 ? l.filter((x) => x.productId !== id) : l.map((x) => (x.productId === id ? { ...x, quantity: Math.min(qty, MAX_PER_ITEM) } : x)))),
     [],
   );
   const clearCart = useCallback(() => setLines([]), []);

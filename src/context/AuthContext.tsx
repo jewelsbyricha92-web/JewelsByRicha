@@ -27,6 +27,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // no marker cookie = nobody is signed in, so don't spend a server call finding that out
+    if (!document.cookie.includes("jbr_signed=") && !window.location.pathname.startsWith("/account")) {
+      setReady(true);
+      return;
+    }
     api<{ user: SessionUser | null }>("/api/auth/me")
       .then((r) => setUser(r.user))
       .catch(() => setUser(null))

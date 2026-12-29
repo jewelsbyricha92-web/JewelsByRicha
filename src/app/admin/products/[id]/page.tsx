@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { use, useEffect, useState } from "react";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { api } from "@/lib/client/api";

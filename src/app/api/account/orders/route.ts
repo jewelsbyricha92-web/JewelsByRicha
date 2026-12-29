@@ -12,7 +12,7 @@ export const GET = handle(async (req: Request) => {
   const [total, orders, spent] = await Promise.all([
     prisma.order.count({ where }),
     prisma.order.findMany({ where, include: { items: true }, orderBy: { createdAt: "desc" }, skip, take }),
-    prisma.order.aggregate({ where: { ...where, status: { not: "CANCELLED" } }, _sum: { total: true } }),
+    prisma.order.aggregate({ where: { ...where, status: { not: "CANCELLED" }, paymentStatus: "PAID" }, _sum: { total: true } }),
   ]);
   return ok({ orders: orders.map(toOrder), spent: spent._sum.total ?? 0, ...pageMeta(page, pageSize, total) });
 });

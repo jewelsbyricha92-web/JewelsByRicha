@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { ApiError, body, clientIp, handle, ok, rateLimit } from "@/lib/server/api";
 import { createOrder, createOrderSchema, expireUnpaidOrders } from "@/lib/server/orders";
 import { getCustomer } from "@/lib/server/session";
@@ -22,7 +23,7 @@ export const POST = handle(async (req: Request) => {
     email = guestEmail;
   }
 
-  void expireUnpaidOrders().catch(() => {});
   const order = await createOrder({ ...input, email }, me?.id ?? null);
+  after(() => expireUnpaidOrders().catch((e) => console.error("[expire]", e))); // release stock held by abandoned orders
   return ok({ order, token: orderToken(order.id, order.email) }, { status: 201 });
 });

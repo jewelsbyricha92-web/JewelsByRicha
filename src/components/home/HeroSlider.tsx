@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { HERO } from "@/data/images";
+import { IMG, sized } from "@/lib/image";
 import { cn } from "@/lib/utils";
 
 const SLIDES = [
@@ -23,7 +24,7 @@ const SLIDES = [
     pos: "object-[68%_45%] md:object-[60%_50%]",
   },
   {
-    eyebrow: "The Festive Edit · 2026",
+    eyebrow: "The Festive Edit",
     title: (
       <>
         Jhumkas &amp; jewels
@@ -85,7 +86,7 @@ export function HeroSlider() {
               className="absolute inset-0"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.img} alt="" className={cn("h-full w-full object-cover", s.pos)} />
+              <img src={sized(s.img, IMG.banner)} alt="" className={cn("h-full w-full object-cover", s.pos)} />
             </motion.div>
           </AnimatePresence>
           {/* mobile: darken bottom; desktop: fade into left panel */}

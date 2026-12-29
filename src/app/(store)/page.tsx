@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Droplets, Gem, Gift, ShieldCheck, Star, Truck, Quote } from "lucide-react";
@@ -12,14 +12,16 @@ import { SectionHead } from "@/components/ui/SectionHead";
 import { HERO, cdn } from "@/data/images";
 import { categoryCover } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import { IMG, sized } from "@/lib/image";
+import { freeShippingText } from "@/lib/pricing";
 
 const rise = { initial: { opacity: 0, y: 26 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const } };
 
-const trustItems = (threshold: number) => [
+const trustItems = (shippingText: string) => [
   { icon: ShieldCheck, title: "Anti-tarnish", text: "Stays golden, wear after wear" },
   { icon: Droplets, title: "100% waterproof", text: "Showers, gym & monsoons" },
   { icon: Gem, title: "Premium quality", text: "Skin-friendly, nickel-safe" },
-  { icon: Truck, title: "Free shipping", text: `On orders above ₹${threshold.toLocaleString("en-IN")}` },
+  { icon: Truck, title: "Free shipping", text: shippingText },
   { icon: Gift, title: "Gift-ready", text: "Signature JR packaging" },
 ];
 
@@ -50,7 +52,7 @@ export default function HomePage() {
       {/* ───────── TRUST STRIP (Light: Ivory Goldish Pink) ───────── */}
       <section className="border-b border-[#ebd8cc] bg-gradient-to-r from-[#fdf8f4] via-[#faf2eb] to-[#fbf1ea]">
         <div className="hide-scrollbar mx-auto flex max-w-7xl gap-8 overflow-x-auto px-5 py-7 md:grid md:grid-cols-5 md:gap-4 md:px-10 md:py-9">
-          {trustItems(settings.freeShippingThreshold).map(({ icon: Icon, title, text }) => (
+          {trustItems(freeShippingText(settings).replace("Free shipping o", "O")).map(({ icon: Icon, title, text }) => (
             <div key={title} className="flex shrink-0 items-center gap-3.5 md:justify-center">
               <Icon className="h-6 w-6 shrink-0 text-[#c49e49]" strokeWidth={1.25} />
               <div className="leading-tight">
@@ -96,7 +98,7 @@ export default function HomePage() {
                 <motion.div key={c.slug} {...rise} transition={{ ...rise.transition, delay: i * 0.12 }}>
                   <Link href={`/collections/${col.slug}`} className="group relative block aspect-[1/1.08] overflow-hidden bg-[#281d19] md:aspect-[5/6] ring-1 ring-[#c49e49]/30 hover:ring-[#c49e49]/70 transition-all duration-700">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={c.img} alt={col.name} className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105", c.pos)} />
+                    <img src={sized(c.img, 800)} alt={col.name} loading="lazy" className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105", c.pos)} />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#140e0c] via-[#140e0c]/40 to-transparent" />
                     <div className="absolute inset-4 border border-[#e8cca0]/25 transition-all duration-700 group-hover:border-[#d4ae58]/70" />
                     <div className="absolute inset-x-0 bottom-0 p-8 text-ivory md:p-10">
@@ -132,7 +134,7 @@ export default function HomePage() {
                     <div className="relative mx-auto aspect-[3/4] overflow-hidden rounded-t-[999px] bg-white ring-1 ring-[#c49e49]/40 transition-all duration-700 group-hover:ring-[#c49e49] group-hover:shadow-soft">
                       {img && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={img} alt={c.name} className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110" />
+                        <img src={sized(img, IMG.card)} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110" />
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-[#140e0c]/30 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                     </div>
@@ -253,7 +255,7 @@ export default function HomePage() {
             {INSTA.map((src, i) => (
               <a key={i} href={`https://instagram.com/${settings.instagram}`} target="_blank" rel="noreferrer" className="group relative aspect-square overflow-hidden bg-[#faf2eb] ring-1 ring-[#ebd8cc]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108" />
+                <img src={sized(src, IMG.card)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108" />
                 <span className="absolute inset-0 flex items-center justify-center bg-[#140e0c]/60 opacity-0 transition-opacity group-hover:opacity-100"><Instagram className="h-6 w-6 text-[#faf3ec]" /></span>
               </a>
             ))}

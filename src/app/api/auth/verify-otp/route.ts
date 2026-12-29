@@ -3,7 +3,7 @@ import prisma from "@/lib/db";
 import { ApiError, body, clientIp, emailSchema, handle, ok, rateLimit } from "@/lib/server/api";
 import { checkOtp } from "@/lib/server/otp";
 import { backfillAddresses } from "@/lib/server/orders";
-import { customerSession } from "@/lib/server/session";
+import { startCustomerSession } from "@/lib/server/session";
 
 const schema = z.object({ email: emailSchema, otp: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code") });
 
@@ -20,9 +20,6 @@ export const POST = handle(async (req: Request) => {
   await prisma.order.updateMany({ where: { email, userId: null }, data: { userId: user.id } });
   await backfillAddresses(user.id);
 
-  const s = await customerSession();
-  s.userId = user.id;
-  s.role = "CUSTOMER";
-  await s.save();
+  await startCustomerSession(user.id);
   return ok({ user: { id: user.id, name: user.name, email: user.email, phone: user.phone ?? undefined } });
 });

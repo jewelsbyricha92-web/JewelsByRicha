@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import type { Order, StoreSettings } from "@/types/shop";
 import { getSettings } from "./settings";
+import { IMG, sized } from "@/lib/image";
 
 const host = process.env.SMTP_HOST;
 const port = Number(process.env.SMTP_PORT || 587);
@@ -50,7 +51,7 @@ const rule = `<table role="presentation" width="60" align="center" cellpadding="
 
 function layout(opts: { title: string; preheader: string; body: string; s: StoreSettings }) {
   const { title, preheader, body, s } = opts;
-  const logo = /^https:\/\//.test(SITE) ? `<img src="${SITE}/logo.png" width="64" height="64" alt="" style="display:block;margin:0 auto 12px;border-radius:50%;border:1px solid ${C.gold}" />` : "";
+  const logo = /^https:\/\//.test(SITE) ? `<img src="${SITE}/logo-sm.png" width="64" height="64" alt="" style="display:block;margin:0 auto 12px;border-radius:50%;border:1px solid ${C.gold}" />` : "";
   const insta = s.instagram ? `<a href="https://instagram.com/${esc(s.instagram)}" style="color:${C.gold};text-decoration:none">Instagram</a> &nbsp;·&nbsp; ` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:${C.sand}">
@@ -66,7 +67,7 @@ function layout(opts: { title: string; preheader: string; body: string; s: Store
   <tr><td style="padding:38px 34px 30px">${body}</td></tr>
   <tr><td style="background:${C.cream};border-top:1px solid ${C.line};padding:24px 28px;text-align:center;font:12px/1.7 ${SANS};color:${C.muted}">
     <div style="font:italic 15px ${SERIF};color:${C.ink};margin-bottom:8px">Timeless • Trendy • Yours</div>
-    Questions? Write to <a href="mailto:${esc(s.contactEmail)}" style="color:${C.gold};text-decoration:none">${esc(s.contactEmail)}</a> or call ${esc(s.contactPhone)}<br/>
+    Questions? Write to <a href="mailto:${esc(s.contactEmail)}" style="color:${C.gold};text-decoration:none">${esc(s.contactEmail)}</a>${s.contactPhone ? ` or call ${esc(s.contactPhone)}` : ""}<br/>
     ${esc(s.businessHours)}<br/>
     <div style="margin-top:10px">${insta}<a href="${SITE}/shipping-returns" style="color:${C.gold};text-decoration:none">Shipping &amp; returns</a> &nbsp;·&nbsp; <a href="${SITE}/privacy-policy" style="color:${C.gold};text-decoration:none">Privacy</a></div>
   </td></tr>
@@ -101,7 +102,7 @@ function itemsTable(o: Order) {
     .map(
       (i) => `<tr>
       <td width="68" valign="top" style="padding:14px 0;border-bottom:1px solid ${C.line}">${
-        i.image ? `<img src="${esc(abs(i.image))}" width="60" height="75" alt="" style="display:block;width:60px;height:75px;object-fit:cover;border:1px solid ${C.line}" />` : `<div style="width:60px;height:75px;background:${C.cream};border:1px solid ${C.line}"></div>`
+        i.image ? `<img src="${esc(abs(sized(i.image, IMG.thumb)))}" width="60" height="75" alt="" style="display:block;width:60px;height:75px;object-fit:cover;border:1px solid ${C.line}" />` : `<div style="width:60px;height:75px;background:${C.cream};border:1px solid ${C.line}"></div>`
       }</td>
       <td valign="top" style="padding:14px 12px;border-bottom:1px solid ${C.line};font:14px/1.5 ${SANS};color:${C.ink}"><div style="font:400 17px/1.3 ${SERIF}">${esc(i.name)}</div><div style="color:${C.muted};font-size:12px;margin-top:3px">Qty ${i.quantity} × ${inr(i.price)}</div></td>
       <td valign="top" align="right" style="padding:14px 0;border-bottom:1px solid ${C.line};font:600 14px ${SANS};color:${C.ink};white-space:nowrap">${inr(i.price * i.quantity)}</td></tr>`,
@@ -128,7 +129,7 @@ const orderLink = (o: Order) => `${SITE}/account/orders/${encodeURIComponent(o.i
 export function buildOrderConfirmation(o: Order, s: StoreSettings) {
   const first = o.customerName.split(" ")[0];
   const body = `${h1(`Thank you, ${first}!`)}${rule}
-    ${p(`Your order is confirmed and payment has been received. We're getting your jewellery ready — it usually ships within 1–2 business days.`, "text-align:center")}
+    ${p(`Your order is confirmed and payment has been received. We're getting your jewellery ready — it will be dispatched within 1–2 business days. Delivery time depends on your delivery address.`, "text-align:center")}
     <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:18px auto 24px"><tr>
       <td style="padding:10px 22px;border:1px solid ${C.line};text-align:center;font:12px ${SANS};color:${C.muted}">ORDER NUMBER<br/><b style="font:700 16px ${SANS};color:${C.ink};letter-spacing:1px">${esc(o.id)}</b></td>
       <td style="padding:10px 22px;border:1px solid ${C.line};border-left:0;text-align:center;font:12px ${SANS};color:${C.muted}">PLACED ON<br/><b style="font:700 16px ${SANS};color:${C.ink}">${esc(longDate(o.createdAt))}</b></td></tr></table>
@@ -155,7 +156,7 @@ export function buildOrderShipped(o: Order, s: StoreSettings) {
         <div style="font:700 20px ${SANS};letter-spacing:2px;color:${C.ink}">${esc(o.trackingNumber)}</div></td></tr></table>`
         : ""
     }
-    ${p("Delivery usually takes 3–7 business days depending on your location. The courier may call you before delivery, so please keep your phone handy.", "text-align:center")}
+    ${p("Delivery time depends on your delivery address. The courier may call you before delivery, so please keep your phone handy.", "text-align:center")}
     ${addressCard(o, "Delivering to")}
     <div style="margin-top:22px">${itemsTable(o)}</div>
     ${button(orderLink(o), "Track your order")}`;

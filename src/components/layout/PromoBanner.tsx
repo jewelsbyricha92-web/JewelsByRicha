@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useCatalog } from "@/context/CatalogContext";
+import { freeShippingText } from "@/lib/pricing";
 
 export function PromoBanner() {
   const { settings } = useCatalog();
   const messages = [
-    `Free shipping on orders above ₹${settings.freeShippingThreshold.toLocaleString("en-IN")}`,
+    freeShippingText(settings),
     "Anti-tarnish · Waterproof · Premium quality",
     "Gift-ready packaging · Free replacement on damaged items",
   ];

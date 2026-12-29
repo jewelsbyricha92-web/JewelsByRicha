@@ -23,9 +23,8 @@ export const POST = handle(async (req: Request) => {
   const me = await getCustomer();
   if (!order || !((me && order.userId === me.id) || validOrderToken(order.number, order.email, input.token))) throw new ApiError(404, "Order not found");
   if (order.paymentStatus === "PAID") return ok({ ok: true });
-  if (order.status === "CANCELLED") throw new ApiError(400, "This order was cancelled.");
-
   if (!razorpayConfigured()) {
+    if (order.status === "CANCELLED") throw new ApiError(400, "This order was cancelled.");
     if (process.env.NODE_ENV === "production") throw new ApiError(503, "Online payments are not available right now.");
     await markOrderPaid(order.id, { providerPaymentId: `mock_${Date.now()}`, method: order.paymentMethod });
     return ok({ ok: true, mock: true });
@@ -42,6 +41,7 @@ export const POST = handle(async (req: Request) => {
   if (rp.order_id !== razorpayOrderId || Number(rp.amount) !== order.total * 100 || !["captured", "authorized"].includes(String(rp.status))) {
     throw new ApiError(400, "Payment could not be confirmed");
   }
-  await markOrderPaid(order.id, { providerOrderId: razorpayOrderId, providerPaymentId: razorpayPaymentId, method: String(rp.method ?? "") });
+  const paid = await markOrderPaid(order.id, { providerOrderId: razorpayOrderId, providerPaymentId: razorpayPaymentId, method: String(rp.method ?? "") });
+  if (paid.status === "CANCELLED") throw new ApiError(409, `We received your payment, but order ${order.number} had already expired. Please contact us — we'll sort it out.`);
   return ok({ ok: true });
 });

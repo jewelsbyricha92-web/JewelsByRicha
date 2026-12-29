@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { use, useEffect, useState } from "react";
 import { ArrowLeft, IndianRupee, Mail, MapPin, Phone, ShoppingCart } from "lucide-react";
 import { api } from "@/lib/client/api";

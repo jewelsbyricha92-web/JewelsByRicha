@@ -30,7 +30,7 @@ export default function AdminLogin() {
         }}
         className="w-full max-w-sm rounded-2xl bg-ivory p-8 shadow-lift"
       >
-        <Image src="/logo.png" alt="Jewels by Richa" width={88} height={88} className="mx-auto rounded-full" />
+        <Image src="/logo-sm.png" alt="Jewels by Richa" width={88} height={88} className="mx-auto rounded-full" />
         <h1 className="mt-4 text-center font-serif text-3xl">Admin sign in</h1>
         <p className="mb-6 text-center text-xs text-muted">Authorised staff only.</p>
         {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}

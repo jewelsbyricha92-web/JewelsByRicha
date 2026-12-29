@@ -55,7 +55,7 @@ export default function AdminSettings() {
         <div className="a-card space-y-4 p-5">
           <h2 className="font-serif text-xl font-semibold">Store contact</h2>
           <Field label="Customer care email" hint="Contact-form messages and order emails use this"><input required type="email" className="a-input" value={s.contactEmail} onChange={(e) => set("contactEmail", e.target.value)} /></Field>
-          <Field label="Customer care phone"><input required className="a-input" value={s.contactPhone} onChange={(e) => set("contactPhone", e.target.value)} /></Field>
+          <Field label="Customer care phone (optional)" hint="Not shown on the Contact page or footer"><input className="a-input" value={s.contactPhone} onChange={(e) => set("contactPhone", e.target.value)} /></Field>
           <Field label="Business hours"><input className="a-input" value={s.businessHours} onChange={(e) => set("businessHours", e.target.value)} /></Field>
           <Field label="Instagram handle" hint="Without the @"><input className="a-input" value={s.instagram} onChange={(e) => set("instagram", e.target.value.replace(/^@/, ""))} /></Field>
         </div>

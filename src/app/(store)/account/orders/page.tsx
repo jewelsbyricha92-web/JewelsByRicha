@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowRight, PackageOpen, Truck } from "lucide-react";
 import { useMyOrders } from "@/lib/client/hooks";
 import { StatusBadge } from "@/components/ui/StatusBadge";

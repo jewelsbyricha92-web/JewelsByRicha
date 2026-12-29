@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
+import { IMG, sized } from "@/lib/image";
 import type { OrderItem } from "@/types/shop";
 import { useCatalog } from "@/context/CatalogContext";
 import { ProductVisual } from "@/components/ui/ProductVisual";
@@ -17,7 +18,7 @@ export function ItemThumb({ item, className = "h-20 w-16" }: { item: OrderItem; 
   const product = useItemProduct(item);
   const picture = item.image ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+    <img src={sized(item.image, IMG.thumb)} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
   ) : product ? (
     <ProductVisual product={product} />
   ) : (

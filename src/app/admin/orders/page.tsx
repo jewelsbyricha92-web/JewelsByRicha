@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { useAdminList } from "@/lib/client/admin-list";

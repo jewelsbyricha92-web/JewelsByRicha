@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, Mail, Phone } from "lucide-react";
+import { Clock, Mail } from "lucide-react";
 import { Instagram } from "@/components/ui/InstagramIcon";
 import { PolicyLayout } from "@/components/ui/PolicyLayout";
 import { useToast } from "@/context/ToastContext";
@@ -19,7 +19,6 @@ export default function ContactPage() {
       <div className="!mt-0 grid gap-10 md:grid-cols-2">
         <ul className="space-y-5 [&_li]:ml-0 [&_li]:list-none">
           <li className="flex gap-3"><Mail className="h-5 w-5 text-gold" /> {settings.contactEmail}</li>
-          <li className="flex gap-3"><Phone className="h-5 w-5 text-gold" /> {settings.contactPhone}</li>
           <li className="flex gap-3"><Instagram className="h-5 w-5 text-gold" /> @{settings.instagram}</li>
           <li className="flex gap-3"><Clock className="h-5 w-5 text-gold" /> {settings.businessHours}</li>
         </ul>

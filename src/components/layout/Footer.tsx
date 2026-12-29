@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import Image from "next/image";
-import { Mail, Phone } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Instagram } from "@/components/ui/InstagramIcon";
 import { BRAND } from "@/config/brand";
 import { useCatalog } from "@/context/CatalogContext";
@@ -13,7 +13,7 @@ export function Footer() {
     <footer className="mt-0 bg-[#0f0e0e] text-ivory/80">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-4 md:px-10">
         <div className="md:col-span-1">
-          <Image src="/logo.png" alt="Jewels by Richa" width={88} height={88} className="mb-4 h-[78px] w-[78px] rounded-full" />
+          <Image src="/logo-sm.png" alt="Jewels by Richa" width={88} height={88} className="mb-4 h-[78px] w-[78px] rounded-full" />
           <p className="text-[13px] leading-relaxed text-ivory/55">{BRAND.positioning}</p>
           <a
             href={`https://instagram.com/${settings.instagram}`}
@@ -51,14 +51,13 @@ export function Footer() {
           <h4 className="eyebrow !text-gold-light mb-4">Get in touch</h4>
           <ul className="space-y-3 text-sm">
             <li className="flex items-center gap-2 text-ivory/80"><Mail className="h-4 w-4 text-gold-light" /> {settings.contactEmail}</li>
-            <li className="flex items-center gap-2 text-ivory/80"><Phone className="h-4 w-4 text-gold-light" /> {settings.contactPhone}</li>
             <li className="text-[13px] text-ivory/55">{settings.businessHours}</li>
           </ul>
         </div>
       </div>
       <div className="border-t border-[#362923] bg-[#140e0c]">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-5 text-[11px] text-ivory/50 md:flex-row md:px-10">
-          <span>© 2026 Jewels by Richa. All rights reserved.</span>
+          <span suppressHydrationWarning>© {new Date().getFullYear()} Jewels by Richa. All rights reserved.</span>
           <span className="flex gap-6">
             <Link href="/privacy-policy" className="hover:text-gold-light">Privacy</Link>
             <Link href="/terms" className="hover:text-gold-light">Terms</Link>

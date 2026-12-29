@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useEffect } from "react";
 
 export default function StoreError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

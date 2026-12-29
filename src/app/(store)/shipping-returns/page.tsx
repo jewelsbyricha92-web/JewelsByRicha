@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { PolicyLayout } from "@/components/ui/PolicyLayout";
-import { getSettings } from "@/lib/server/settings";
-
-export const dynamic = "force-dynamic";
+import { getCatalogData } from "@/lib/server/catalog";
+import { alwaysShipsFree } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Shipping & returns" };
 
 export default async function ShippingReturns() {
-  const s = await getSettings();
+  const s = (await getCatalogData()).settings;
   return (
     <PolicyLayout eyebrow="Policies" title="Shipping & returns" intro="Everything you need to know about delivery, cancellations and damaged items.">
       <section>
         <h2>Shipping</h2>
         <ul>
           <li>We deliver across India.</li>
-          <li>Shipping is <b>free on orders of ₹{s.freeShippingThreshold.toLocaleString("en-IN")} and above</b>. Below that, a flat shipping charge of ₹{s.shippingFee} applies.</li>
+          {alwaysShipsFree(s) ? (
+            <li>Shipping is <b>free on all orders</b>.</li>
+          ) : (
+            <li>Shipping is <b>free on orders of ₹{s.freeShippingThreshold.toLocaleString("en-IN")} and above</b>. Below that, a flat shipping charge of ₹{s.shippingFee} applies.</li>
+          )}
           <li>Orders are packed and dispatched within 1–2 business days of payment.</li>
-          <li>Delivery usually takes 3–7 business days, depending on your location. Remote areas may take a little longer.</li>
+          <li>Delivery time after dispatch depends on your delivery address. Remote areas may take a little longer.</li>
           <li>Once your order ships we email you the tracking number, and you can also find it under My account → Orders.</li>
           <li>Please enter a complete address and a working phone number — the courier will call you before delivery.</li>
         </ul>
@@ -47,7 +50,7 @@ export default async function ShippingReturns() {
       <section>
         <h2>Need help?</h2>
         <p>
-          Write to us at <a href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a> or call {s.contactPhone} ({s.businessHours}). You can also use the <Link href="/contact">contact form</Link>.
+          Write to us at <a href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a>{s.contactPhone ? ` or call ${s.contactPhone}` : ""} ({s.businessHours}). You can also use the <Link href="/contact">contact form</Link>.
         </p>
       </section>
     </PolicyLayout>

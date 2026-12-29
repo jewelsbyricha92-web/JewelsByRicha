@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { PolicyLayout } from "@/components/ui/PolicyLayout";
-import { getSettings } from "@/lib/server/settings";
-
-export const dynamic = "force-dynamic";
+import { getCatalogData } from "@/lib/server/catalog";
 
 export const metadata: Metadata = { title: "Privacy policy" };
 
 export default async function PrivacyPage() {
-  const s = await getSettings();
+  const s = (await getCatalogData()).settings;
   return (
     <PolicyLayout eyebrow="Legal" title="Privacy policy" intro="How Jewels by Richa collects, uses and protects your information.">
       <section>

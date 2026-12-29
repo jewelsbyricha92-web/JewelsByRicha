@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { use, useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Check, CreditCard, Mail, MapPin, Phone, Truck } from "lucide-react";
 import type { Order } from "@/types/shop";

@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { formatPrice } from "@/lib/utils";
+import { MAX_PER_ITEM, toFreeShipping } from "@/lib/pricing";
 import { ProductVisual } from "@/components/ui/ProductVisual";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 
@@ -12,7 +13,7 @@ export function CartDrawer() {
   const { settings } = useCatalog();
   const { items, isDrawerOpen, setIsDrawerOpen, subtotal, removeFromCart, updateQuantity } = useCart();
   const close = () => setIsDrawerOpen(false);
-  const remaining = Math.max(settings.freeShippingThreshold - subtotal, 0);
+  const remaining = toFreeShipping(subtotal, settings);
 
   return (
     <div className={`fixed inset-0 z-[60] ${isDrawerOpen ? "" : "pointer-events-none"}`} aria-hidden={!isDrawerOpen}>
@@ -44,7 +45,7 @@ export function CartDrawer() {
                 <>You&apos;ve unlocked <b>free shipping</b> ✦</>
               )}
               <div className="mt-2.5 h-1 bg-blush-border/60">
-                <div className="h-full bg-gold transition-all duration-500" style={{ width: `${Math.min((subtotal / settings.freeShippingThreshold) * 100, 100)}%` }} />
+                <div className="h-full bg-gold transition-all duration-500" style={{ width: `${remaining > 0 ? (subtotal / settings.freeShippingThreshold) * 100 : 100}%` }} />
               </div>
             </div>
             <ul className="flex-1 divide-y divide-line/60 overflow-y-auto px-6">
@@ -64,7 +65,7 @@ export function CartDrawer() {
                     </div>
                     <div className="mt-1 text-sm text-muted">{formatPrice(product.price)}</div>
                     <div className="mt-auto flex items-center justify-between pt-2">
-                      <QuantitySelector value={quantity} max={product.stock} onChange={(q) => updateQuantity(product.id, q)} />
+                      <QuantitySelector value={quantity} max={Math.min(product.stock, MAX_PER_ITEM)} onChange={(q) => updateQuantity(product.id, q)} />
                       <span className="font-medium">{formatPrice(product.price * quantity)}</span>
                     </div>
                   </div>

@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#faf7f2" };
 
-// The catalogue comes straight from the database, so always render on request.
-export const dynamic = "force-dynamic";
+// Pages are cached and served without touching the database; changes clear the cache (lib/server/revalidate.ts).
+export const revalidate = 86400;
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const catalog = await getCatalogData();

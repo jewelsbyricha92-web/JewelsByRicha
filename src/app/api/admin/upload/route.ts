@@ -35,7 +35,12 @@ export const POST = handle(async (req: Request) => {
     cloudinary.config({ cloud_name: process.env.CLOUDINARY_CLOUD_NAME, api_key: process.env.CLOUDINARY_API_KEY, api_secret: process.env.CLOUDINARY_API_SECRET, secure: true });
     const url = await new Promise<string>((resolve, reject) => {
       cloudinary.uploader
-        .upload_stream({ folder: "jewelsbyricha/products", resource_type: "image" }, (err, res) => (err || !res ? reject(err ?? new Error("upload failed")) : resolve(res.secure_url)))
+        .upload_stream({ folder: "jewelsbyricha/products", resource_type: "image" }, (err, res) => {
+          if (err || !res) return reject(err ?? new Error("upload failed"));
+          // same delivery settings as the bulk-loaded photos: 4:5 crop (centre for portraits), auto format and quality
+          const transform = `f_auto,q_auto,c_fill,ar_4:5,${res.height > res.width ? "g_center" : "g_auto"},w_1400`;
+          resolve(res.secure_url.replace("/image/upload/", `/image/upload/${transform}/`));
+        })
         .end(buf);
     }).catch(() => {
       throw new ApiError(502, "The image could not be uploaded. Please try again.");

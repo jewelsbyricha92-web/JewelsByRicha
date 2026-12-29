@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
+import { IMG, sized } from "@/lib/image";
 import { useCatalog } from "@/context/CatalogContext";
 import { categoryCover } from "@/lib/catalog";
 import { SectionHead } from "@/components/ui/SectionHead";
@@ -34,7 +35,7 @@ export default function AllCategoriesPage() {
                       <div className="relative aspect-[3/4] overflow-hidden rounded-t-[999px] bg-white ring-1 ring-[#c49e49]/40 transition-all duration-500 group-hover:ring-2 group-hover:ring-[#c49e49]">
                         {img && (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={img} alt={c.name} className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110" />
+                          <img src={sized(img, IMG.card)} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110" />
                         )}
                       </div>
                       <h3 className="mt-4 font-serif text-xl leading-tight">{c.name}</h3>

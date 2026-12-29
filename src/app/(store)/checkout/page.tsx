@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import Script from "next/script";
+import Link from "@/components/ui/Link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { loadRazorpay } from "@/lib/client/pay";
 import { BadgeCheck, ChevronDown, Lock, ShieldCheck, Tag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
@@ -39,6 +39,8 @@ export default function CheckoutPage() {
   const [otp, setOtp] = useState('');
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [verifyMsg, setVerifyMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // the order waiting to be paid: pressing Pay again reuses it instead of holding the stock twice
+  const pending = useRef<{ key: string; order: Order; token: string } | null>(null);
   const emailNorm = form.email.trim().toLowerCase();
   const emailLooksValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailNorm);
   const emailVerified = !!user || (!!emailToken && verifiedEmail === emailNorm);
@@ -168,16 +170,17 @@ export default function CheckoutPage() {
     }
     setBusy(true);
     try {
-      const res = await api<{ order: Order; token: string }>("/api/orders", {
-        method: "POST",
-        body: {
-          lines,
-          ...(user ? {} : { email: emailNorm, emailToken }),
-          address: { name: form.name, phone: form.phone, line: form.line, city: form.city, state: form.state, pincode: form.pincode },
-          couponCode: applied?.code ?? "",
-        },
-      });
-      const { order, token } = res;
+      const address = { name: form.name, phone: form.phone, line: form.line, city: form.city, state: form.state, pincode: form.pincode };
+      const couponCode = applied?.code ?? "";
+      const key = JSON.stringify({ lines, address, couponCode, email: emailNorm });
+      if (pending.current?.key !== key) {
+        const res = await api<{ order: Order; token: string }>("/api/orders", {
+          method: "POST",
+          body: { lines, ...(user ? {} : { email: emailNorm, emailToken }), address, couponCode },
+        });
+        pending.current = { key, ...res };
+      }
+      const { order, token } = pending.current;
 
       const pay = await api<{ mode: "mock" | "razorpay"; keyId?: string; razorpayOrderId?: string; amount: number; name?: string; email?: string; phone?: string }>("/api/payments/create-order", {
         method: "POST",
@@ -189,8 +192,8 @@ export default function CheckoutPage() {
         return finish({ ...order, paymentStatus: "PAID", status: "CONFIRMED" }, token);
       }
 
-      if (!window.Razorpay) throw new Error("The payment window could not load. Please refresh and try again.");
-      const rz = new window.Razorpay({
+      await loadRazorpay();
+      const rz = new window.Razorpay!({
         key: pay.keyId,
         order_id: pay.razorpayOrderId,
         amount: pay.amount,
@@ -219,6 +222,8 @@ export default function CheckoutPage() {
       rz.open();
     } catch (err) {
       setBusy(false);
+      // an expired or already-paid order can't be reused
+      if (err instanceof ApiClientError && (err.status === 400 || err.status === 404)) pending.current = null;
       const msg = err instanceof ApiClientError || err instanceof Error ? err.message : "Could not place your order";
       setError(msg);
       showToast(msg);
@@ -262,7 +267,6 @@ export default function CheckoutPage() {
 
   return (
     <form onSubmit={place} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-8 md:px-8 md:pb-20 md:pt-12">
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       <CheckoutSteps current={1} />
 
       <div className="mb-6 border border-line bg-white lg:hidden">

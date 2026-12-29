@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Heart } from "lucide-react";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCatalog } from "@/context/CatalogContext";

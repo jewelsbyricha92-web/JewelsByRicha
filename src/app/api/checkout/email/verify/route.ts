@@ -5,7 +5,7 @@ import prisma from "@/lib/db";
 import { ApiError, body, clientIp, emailSchema, handle, ok, phoneSchema, rateLimit } from "@/lib/server/api";
 import { checkOtp } from "@/lib/server/otp";
 import { backfillAddresses } from "@/lib/server/orders";
-import { customerSession } from "@/lib/server/session";
+import { startCustomerSession } from "@/lib/server/session";
 import { emailProof } from "@/lib/server/tokens";
 
 const schema = z.object({
@@ -41,10 +41,7 @@ export const POST = handle(async (req: Request) => {
 
   let signedIn: { id: string; name: string; email: string; phone?: string } | null = null;
   if (user.role === "CUSTOMER") {
-    const s = await customerSession();
-    s.userId = user.id;
-    s.role = "CUSTOMER";
-    await s.save();
+    await startCustomerSession(user.id);
     await backfillAddresses(user.id);
     signedIn = { id: user.id, name: user.name, email: user.email, phone: user.phone ?? undefined };
   }
