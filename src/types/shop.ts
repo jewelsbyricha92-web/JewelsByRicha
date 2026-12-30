@@ -138,7 +138,7 @@ export interface Coupon {
 /** Editable store settings (Admin -> Settings). */
 export interface StoreSettings {
   freeShippingThreshold: number;
-  shippingFee: number;
+  shippingRates: { delhiNcr: number; north: number; metro: number; other: number };
   contactEmail: string;
   contactPhone: string;
   businessHours: string;

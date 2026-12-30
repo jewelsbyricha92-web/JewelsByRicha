@@ -38,16 +38,18 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="border-b border-blush-border/50 bg-blush-soft px-6 py-3.5 text-xs text-ink-soft">
-              {remaining > 0 ? (
-                <>Add <b>{formatPrice(remaining)}</b> more for free shipping</>
-              ) : (
-                <>You&apos;ve unlocked <b>free shipping</b> ✦</>
-              )}
-              <div className="mt-2.5 h-1 bg-blush-border/60">
-                <div className="h-full bg-gold transition-all duration-500" style={{ width: `${remaining > 0 ? (subtotal / settings.freeShippingThreshold) * 100 : 100}%` }} />
+            {remaining !== null && (
+              <div className="border-b border-blush-border/50 bg-blush-soft px-6 py-3.5 text-xs text-ink-soft">
+                {remaining > 0 ? (
+                  <>Delhi NCR: add <b>{formatPrice(remaining)}</b> more for free shipping</>
+                ) : (
+                  <>You&apos;ve unlocked <b>free shipping</b> in Delhi NCR ✦</>
+                )}
+                <div className="mt-2.5 h-1 bg-blush-border/60">
+                  <div className="h-full bg-gold transition-all duration-500" style={{ width: `${remaining > 0 ? (subtotal / settings.freeShippingThreshold) * 100 : 100}%` }} />
+                </div>
               </div>
-            </div>
+            )}
             <ul className="flex-1 divide-y divide-line/60 overflow-y-auto px-6">
               {items.map(({ product, quantity }) => (
                 <li key={product.id} className="flex gap-4 py-5">

@@ -59,7 +59,12 @@ export const couponSchema = z
 
 export const settingsSchema = z.object({
   freeShippingThreshold: z.number().int().min(0).max(1_000_000),
-  shippingFee: z.number().int().min(0).max(10_000),
+  shippingRates: z.object({
+    delhiNcr: z.number().int().min(0).max(10_000),
+    north: z.number().int().min(0).max(10_000),
+    metro: z.number().int().min(0).max(10_000),
+    other: z.number().int().min(0).max(10_000),
+  }),
   contactEmail: z.string().trim().email().max(160),
   contactPhone: z.string().trim().max(30).refine((v) => v === "" || v.length >= 5, "Enter a full phone number, or leave it empty"),
   businessHours: z.string().trim().max(160),

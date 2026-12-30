@@ -38,8 +38,7 @@ export default function CartPage() {
     );
 
   const remaining = toFreeShipping(subtotal, settings);
-  const shipping = remaining > 0 ? settings.shippingFee : 0;
-  const pct = remaining > 0 ? (subtotal / settings.freeShippingThreshold) * 100 : 100;
+  const pct = remaining ? (subtotal / settings.freeShippingThreshold) * 100 : 100;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-8 md:px-8 md:pb-20 md:pt-12">
@@ -51,14 +50,16 @@ export default function CartPage() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
         <div>
-          {/* free shipping meter */}
-          <div className="mb-6 border border-gold-light bg-cream p-4 text-sm">
-            <div className="flex items-center gap-2">
-              <Truck className="h-4 w-4 text-gold" />
-              {remaining > 0 ? <span>Add <b>{formatPrice(remaining)}</b> more for <b>free shipping</b></span> : <span>You&apos;ve unlocked <b>free shipping</b> ✦</span>}
+          {/* free shipping meter (Delhi NCR only) */}
+          {remaining !== null && (
+            <div className="mb-6 border border-gold-light bg-cream p-4 text-sm">
+              <div className="flex items-center gap-2">
+                <Truck className="h-4 w-4 shrink-0 text-gold" />
+                {remaining > 0 ? <span>Delhi NCR: add <b>{formatPrice(remaining)}</b> more for <b>free shipping</b></span> : <span>You&apos;ve unlocked <b>free shipping</b> in Delhi NCR ✦</span>}
+              </div>
+              <div className="mt-3 h-1 bg-beige"><div className="h-full bg-gold transition-all duration-500" style={{ width: `${pct}%` }} /></div>
             </div>
-            <div className="mt-3 h-1 bg-beige"><div className="h-full bg-gold transition-all duration-500" style={{ width: `${pct}%` }} /></div>
-          </div>
+          )}
 
           <ul className="divide-y divide-line border-y border-line">
             {items.map(({ product, quantity }) => (
@@ -92,8 +93,8 @@ export default function CartPage() {
           <h2 className="mb-5 font-serif text-2xl">Order summary</h2>
           <dl className="space-y-3 text-sm">
             <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">Shipping</dt><dd>{shipping === 0 ? <span className="text-emerald-700">Free</span> : formatPrice(shipping)}</dd></div>
-            <div className="flex justify-between border-t border-line pt-4 text-base font-medium"><dt>Estimated total</dt><dd className="text-xl">{formatPrice(subtotal + shipping)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Shipping</dt><dd className="text-right text-xs text-muted">By PIN code, at checkout</dd></div>
+            <div className="flex justify-between border-t border-line pt-4 text-base font-medium"><dt>Total before shipping</dt><dd className="text-xl">{formatPrice(subtotal)}</dd></div>
           </dl>
           <p className="mt-2 text-xs text-muted">Coupons and payment method are applied at checkout.</p>
           <Link href="/checkout" className="btn-gold mt-5 w-full">Proceed to checkout</Link>
@@ -114,7 +115,7 @@ export default function CartPage() {
 
       {/* phone sticky checkout */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-ivory/95 px-4 py-3 backdrop-blur lg:hidden">
-        <div className="leading-tight"><div className="text-[11px] text-muted">Total</div><div className="text-lg font-medium">{formatPrice(subtotal + shipping)}</div></div>
+        <div className="leading-tight"><div className="text-[11px] text-muted">Subtotal</div><div className="text-lg font-medium">{formatPrice(subtotal)}</div></div>
         <Link href="/checkout" className="btn-gold flex-1 !py-3.5">Checkout</Link>
       </div>
     </div>

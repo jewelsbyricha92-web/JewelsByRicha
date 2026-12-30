@@ -8,7 +8,7 @@ import { formatPrice } from "@/lib/utils";
 import { ProductVisual } from "@/components/ui/ProductVisual";
 
 export function SearchOverlay({ onClose }: { onClose: () => void }) {
-  const { products, categories } = useCatalog();
+  const { products, jars, categories } = useCatalog();
   const [q, setQ] = useState("");
   const ref = useRef<HTMLInputElement>(null);
 
@@ -22,11 +22,11 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const results = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return [];
-    return products
+    return [...jars, ...products]
       .filter((p) => p.status === "ACTIVE")
       .filter((p) => p.name.toLowerCase().includes(s) || categories.find((c) => c.id === p.categoryId)?.name.toLowerCase().includes(s))
       .slice(0, 6);
-  }, [q, products, categories]);
+  }, [q, products, jars, categories]);
 
   return (
     <div className="fixed inset-0 z-50 bg-ink/50" onClick={onClose}>

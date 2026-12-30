@@ -18,5 +18,4 @@ export const BRAND = {
   },
   businessHours: "Monday to Saturday, 10:00 a.m. to 6:00 p.m.",
   freeShippingThreshold: 999,
-  shippingFee: 79,
 };

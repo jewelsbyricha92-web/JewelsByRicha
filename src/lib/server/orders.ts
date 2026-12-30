@@ -96,7 +96,7 @@ export async function createOrder(input: CreateOrderInput, userId: string | null
         couponCode = v.coupon.code;
       }
 
-      const totals = computeTotals(subtotal, discount, settings);
+      const totals = computeTotals(subtotal, discount, settings, input.address.pincode);
       const counter = await tx.counter.upsert({ where: { key: "order" }, update: { value: { increment: 1 } }, create: { key: "order", value: 1001 } });
 
       const order = await tx.order.create({
@@ -109,7 +109,7 @@ export async function createOrder(input: CreateOrderInput, userId: string | null
           shippingAddress: input.address,
           subtotal: totals.subtotal,
           discount: totals.discount,
-          shipping: totals.shipping,
+          shipping: totals.shipping ?? 0, // the address schema guarantees a full PIN code
           total: totals.total,
           couponCode,
           paymentMethod: "ONLINE",

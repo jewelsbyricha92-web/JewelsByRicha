@@ -6,9 +6,10 @@ import { Mail } from "lucide-react";
 import { Instagram } from "@/components/ui/InstagramIcon";
 import { BRAND } from "@/config/brand";
 import { useCatalog } from "@/context/CatalogContext";
+import { MYSTERY_PATH } from "@/lib/mystery";
 
 export function Footer() {
-  const { collections, settings } = useCatalog();
+  const { collections, jars, settings } = useCatalog();
   return (
     <footer className="mt-0 bg-[#0f0e0e] text-ivory/80">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-4 md:px-10">
@@ -32,6 +33,7 @@ export function Footer() {
             {collections.map((c) => (
               <li key={c.id}><Link href={`/collections/${c.slug}`} className="text-ivory/70 transition-colors hover:text-gold-light">{c.name}</Link></li>
             ))}
+            {jars.length > 0 && <li><Link href={MYSTERY_PATH} className="text-ivory/70 transition-colors hover:text-gold-light">Mystery Jars</Link></li>}
             <li><Link href="/wishlist" className="text-ivory/70 transition-colors hover:text-gold-light">Wishlist</Link></li>
           </ul>
         </div>

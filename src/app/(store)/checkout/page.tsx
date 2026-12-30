@@ -9,7 +9,7 @@ import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
-import { computeTotals } from "@/lib/pricing";
+import { computeTotals, SHIPPING_REGIONS } from "@/lib/pricing";
 import { api, ApiClientError } from "@/lib/client/api";
 import { cn, formatPrice } from "@/lib/utils";
 import { ProductVisual } from "@/components/ui/ProductVisual";
@@ -129,7 +129,8 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subtotal]);
 
-  const totals = computeTotals(subtotal, applied?.discount ?? 0, settings);
+  const totals = computeTotals(subtotal, applied?.discount ?? 0, settings, form.pincode);
+  const regionLabel = SHIPPING_REGIONS.find((r) => r.key === totals.region)?.label;
 
   const apply = async () => {
     if (!code.trim()) return;
@@ -230,7 +231,7 @@ export default function CheckoutPage() {
     }
   };
 
-  const payLabel = busy ? "Processing…" : `Pay ${formatPrice(totals.total)}`;
+  const payLabel = busy ? "Processing…" : totals.shipping === null ? "Pay now" : `Pay ${formatPrice(totals.total)}`;
 
   const summary = (
     <>
@@ -259,7 +260,10 @@ export default function CheckoutPage() {
       <dl className="space-y-2.5 border-t border-line pt-4 text-sm">
         <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatPrice(totals.subtotal)}</dd></div>
         {totals.discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Discount ({applied?.code})</dt><dd>− {formatPrice(totals.discount)}</dd></div>}
-        <div className="flex justify-between"><dt className="text-muted">Shipping</dt><dd>{totals.shipping === 0 ? "Free" : formatPrice(totals.shipping)}</dd></div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">Shipping{regionLabel && <span className="block text-[11px]">{regionLabel}</span>}</dt>
+          <dd className="text-right">{totals.shipping === null ? <span className="text-xs text-muted">Enter your PIN code</span> : totals.shipping === 0 ? "Free" : formatPrice(totals.shipping)}</dd>
+        </div>
         <div className="flex justify-between border-t border-line pt-3 text-lg font-medium"><dt>Total</dt><dd>{formatPrice(totals.total)}</dd></div>
       </dl>
     </>

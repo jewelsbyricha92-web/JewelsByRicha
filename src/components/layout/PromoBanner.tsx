@@ -3,26 +3,39 @@
 import { useEffect, useState } from "react";
 import { useCatalog } from "@/context/CatalogContext";
 import { freeShippingText } from "@/lib/pricing";
+import { formatPrice } from "@/lib/utils";
+import { MYSTERY_PATH } from "@/lib/mystery";
+import Link from "@/components/ui/Link";
 
 export function PromoBanner() {
-  const { settings } = useCatalog();
-  const messages = [
-    freeShippingText(settings),
-    "Anti-tarnish · Waterproof · Premium quality",
-    "Gift-ready packaging · Free replacement on damaged items",
+  const { settings, jars } = useCatalog();
+  const messages: { text: string; href?: string }[] = [
+    ...(jars.length ? [{ text: `New: Mystery Jars from ${formatPrice(jars[0].price)} →`, href: MYSTERY_PATH }] : []),
+    { text: freeShippingText(settings) },
+    { text: "Anti-tarnish · Waterproof · Premium quality" },
+    { text: "Gift-ready packaging · Free replacement on damaged items" },
   ];
+  const count = messages.length;
   const [i, setI] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setI((x) => (x + 1) % 3), 3800);
+    const t = setInterval(() => setI((x) => (x + 1) % count), 3800);
     return () => clearInterval(t);
-  }, []);
+  }, [count]);
   return (
     <div className="relative z-50 flex h-10 items-center justify-center overflow-hidden bg-ink px-4 text-center text-[9px] font-medium uppercase tracking-[0.28em] text-gold-light/90 sm:text-[10px] sm:tracking-[0.32em] md:text-[10.5px]" style={{ borderBottom: "1px solid rgba(196, 154, 60, 0.2)" }}>
-      {messages.map((m, k) => (
-        <span key={k} className={`absolute inset-x-4 transition-all duration-700 ${k === i ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}>
-          {m}
-        </span>
-      ))}
+      {messages.map((m, k) => {
+        const shown = k === i % count;
+        const cls = `absolute inset-x-4 transition-all duration-700 ${shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`;
+        return m.href ? (
+          <Link key={k} href={m.href} tabIndex={shown ? 0 : -1} aria-hidden={!shown} className={`${cls} py-3 hover:text-gold-light`}>
+            {m.text}
+          </Link>
+        ) : (
+          <span key={k} className={cls} aria-hidden={!shown}>
+            {m.text}
+          </span>
+        );
+      })}
     </div>
   );
 }

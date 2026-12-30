@@ -37,7 +37,7 @@ export function ProductClient({ product }: { product: Product }) {
     ["Description", product.description],
     ["Material & finish", product.material],
     ["Care instructions", product.careInstructions],
-    ["Shipping & replacement", `Dispatched within 1–2 business days; delivery time depends on your delivery address. We ship across India. ${freeShippingText(settings)}. All orders are prepaid and are not eligible for cancellation or return; a damaged piece is replaced free of charge (an unboxing video is required).`],
+    ["Shipping & replacement", `Dispatched within 1–2 business days; delivery time depends on your delivery address. We ship across India. ${freeShippingText(settings)}; charges for your PIN code are shown at checkout. All orders are prepaid and are not eligible for cancellation or return; a damaged piece is replaced free of charge (an unboxing video is required).`],
   ];
 
   const onScroll = () => {

@@ -5,6 +5,7 @@ import { CheckCircle2, CircleSlash } from "lucide-react";
 import { useAdmin } from "@/context/AdminContext";
 import { useToast } from "@/context/ToastContext";
 import { api } from "@/lib/client/api";
+import { SHIPPING_REGIONS } from "@/lib/pricing";
 import { Field, PageHeader, Toggle } from "@/components/admin/ui";
 import type { StoreSettings } from "@/types/shop";
 
@@ -47,8 +48,12 @@ export default function AdminSettings() {
         <div className="a-card space-y-4 p-5">
           <h2 className="font-serif text-xl font-semibold">Shipping &amp; payments</h2>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Free shipping above (₹)" hint="Set 0 to always ship free"><input type="number" min={0} className="a-input" value={s.freeShippingThreshold} onChange={(e) => set("freeShippingThreshold", num(e.target.value))} /></Field>
-            <Field label="Shipping fee below that (₹)"><input type="number" min={0} className="a-input" value={s.shippingFee} onChange={(e) => set("shippingFee", num(e.target.value))} /></Field>
+            {SHIPPING_REGIONS.map((r) => (
+              <Field key={r.key} label={`${r.label} (₹)`} hint={r.areas}>
+                <input type="number" min={0} className="a-input" value={s.shippingRates[r.key]} onChange={(e) => set("shippingRates", { ...s.shippingRates, [r.key]: num(e.target.value) })} />
+              </Field>
+            ))}
+            <Field label="Delhi NCR: free from (₹)" hint="0 = never free"><input type="number" min={0} className="a-input" value={s.freeShippingThreshold} onChange={(e) => set("freeShippingThreshold", num(e.target.value))} /></Field>
             <Field label="Low-stock alert at"><input type="number" min={0} className="a-input" value={s.lowStockThreshold} onChange={(e) => set("lowStockThreshold", num(e.target.value))} /></Field>
           </div>        </div>
 

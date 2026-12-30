@@ -124,6 +124,12 @@ async function main() {
     ok((await anon.req(`/api/orders/${order.id}`)).status === 404, "order is private without its token");
     ok((await buyer.req(`/api/orders/${order.id}`)).status === 200, "owner can see the order");
 
+    const unpaid = await buyer.req("/api/orders", { method: "POST", body: { lines, address, couponCode: "WELCOME10" } });
+    ok(unpaid.status === 201, "an unpaid checkout doesn't use up the first-order coupon", unpaid.text.slice(0, 120));
+    if (unpaid.status === 201) await admin.req(`/api/admin/orders/${unpaid.json.order.id}`, { method: "PUT", body: { status: "CANCELLED" } });
+    await buyer.req("/api/payments/create-order", { method: "POST", body: { orderNumber: order.id, token: placed.json.token } });
+    ok((await buyer.req("/api/payments/verify", { method: "POST", body: { orderNumber: order.id, token: placed.json.token } })).status === 200, "order can be paid (test mode)");
+
     const again = await buyer.req("/api/orders", { method: "POST", body: { lines, address, couponCode: "WELCOME10" } });
     ok(again.status === 400, "first-order-only coupon can't be reused", again.text.slice(0, 120));
     if (again.status === 201) await admin.req(`/api/admin/orders/${again.json.order.id}`, { method: "PUT", body: { status: "CANCELLED" } });

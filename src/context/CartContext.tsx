@@ -36,7 +36,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const { showToast } = useToast();
-  const { products, ready: catalogReady } = useCatalog();
+  const { getProduct, ready: catalogReady } = useCatalog();
 
   useEffect(() => {
     try {
@@ -69,8 +69,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clearCart = useCallback(() => setLines([]), []);
 
   const items = useMemo(
-    () => lines.flatMap((l) => { const product = products.find((p) => p.id === l.productId); return product ? [{ product, quantity: l.quantity }] : []; }),
-    [lines, products],
+    () => lines.flatMap((l) => { const product = getProduct(l.productId); return product ? [{ product, quantity: l.quantity }] : []; }),
+    [lines, getProduct],
   );
   const cartCount = items.reduce((s, i) => s + i.quantity, 0);
   const subtotal = items.reduce((s, i) => s + i.product.price * i.quantity, 0);

@@ -4,6 +4,9 @@ import { ApiError } from "./api";
 
 type Tx = Prisma.TransactionClient;
 
+/** Orders that count as "already ordered". An abandoned payment must not use up someone's first-order or one-time coupon. */
+const PAID_ORDER = { status: { not: "CANCELLED" }, paymentStatus: { in: ["PAID", "REFUNDED"] } } satisfies Prisma.OrderWhereInput;
+
 /**
  * Validates a coupon against the order and returns the discount. Throws ApiError(400) with a customer-friendly message.
  * Pass `userId` / `email` so first-order-only and per-customer limits can be enforced.
@@ -19,11 +22,11 @@ export async function validateCouponCode(tx: Tx, code: string, subtotal: number,
 
   const email = who.email.toLowerCase();
   if (coupon.firstOrderOnly) {
-    const prior = await tx.order.count({ where: { status: { not: "CANCELLED" }, OR: [{ email }, ...(who.userId ? [{ userId: who.userId }] : [])] } });
+    const prior = await tx.order.count({ where: { ...PAID_ORDER, OR: [{ email }, ...(who.userId ? [{ userId: who.userId }] : [])] } });
     if (prior > 0) throw bad("This coupon is only valid on your first order");
   }
   if (coupon.perCustomerLimit != null) {
-    const used = await tx.couponUsage.count({ where: { couponId: coupon.id, email, order: { status: { not: "CANCELLED" } } } });
+    const used = await tx.couponUsage.count({ where: { couponId: coupon.id, email, order: PAID_ORDER } });
     if (used >= coupon.perCustomerLimit) throw bad("You have already used this coupon");
   }
   return { coupon, discount: couponAmount(coupon, subtotal) };

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { findProductBySlug } from "@/lib/server/catalog";
+import { notFound, redirect } from "next/navigation";
+import { findProductBySlug, getCatalogData } from "@/lib/server/catalog";
+import { MYSTERY_PATH, MYSTERY_SLUG } from "@/lib/mystery";
 import { ProductClient } from "@/components/product/ProductClient";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -26,6 +27,8 @@ export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const product = await findProductBySlug(slug);
   if (!product) notFound();
+  const { collections } = await getCatalogData();
+  if (collections.find((c) => c.id === product.collectionId)?.slug === MYSTERY_SLUG) redirect(MYSTERY_PATH);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",

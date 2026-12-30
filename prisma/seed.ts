@@ -16,7 +16,7 @@ const prisma = new PrismaClient();
 
 const DEFAULT_SETTINGS = {
   freeShippingThreshold: 999,
-  shippingFee: 79,
+  shippingRates: { delhiNcr: 70, north: 140, metro: 180, other: 260 },
   contactEmail: "jewelsbyricha92@gmail.com",
   contactPhone: "+91 97110 57258",
   businessHours: "Monday to Saturday, 10:00 a.m. to 6:00 p.m.",

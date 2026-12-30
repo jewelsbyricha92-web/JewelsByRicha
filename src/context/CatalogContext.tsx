@@ -7,11 +7,14 @@
 
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import type { CatalogData, Category, Collection, Product, StoreSettings } from "@/types/shop";
+import { MYSTERY_SLUG } from "@/lib/mystery";
 
 interface CatalogContextType {
   collections: Collection[];
   categories: Category[];
   products: Product[];
+  /** Mystery Jars, cheapest first. They are not part of `products`, `categories` or `collections`. */
+  jars: Product[];
   settings: StoreSettings;
   ready: boolean;
   getCategory: (id: string) => Category | undefined;
@@ -23,7 +26,19 @@ const CatalogContext = createContext<CatalogContextType | null>(null);
 export function CatalogProvider({ data, children }: { data: CatalogData; children: ReactNode }) {
   const getCategory = useCallback((id: string) => data.categories.find((c) => c.id === id), [data.categories]);
   const getProduct = useCallback((id: string) => data.products.find((p) => p.id === id), [data.products]);
-  const value = useMemo<CatalogContextType>(() => ({ ...data, ready: true, getCategory, getProduct }), [data, getCategory, getProduct]);
+  const value = useMemo<CatalogContextType>(() => {
+    const jarCollection = data.collections.find((c) => c.slug === MYSTERY_SLUG)?.id;
+    return {
+      settings: data.settings,
+      collections: data.collections.filter((c) => c.id !== jarCollection),
+      categories: data.categories.filter((c) => c.collectionId !== jarCollection),
+      products: data.products.filter((p) => p.collectionId !== jarCollection),
+      jars: data.products.filter((p) => p.collectionId === jarCollection).sort((a, b) => a.price - b.price),
+      ready: true,
+      getCategory,
+      getProduct,
+    };
+  }, [data, getCategory, getProduct]);
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }
 

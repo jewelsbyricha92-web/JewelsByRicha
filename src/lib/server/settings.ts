@@ -3,7 +3,7 @@ import type { StoreSettings } from "@/types/shop";
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   freeShippingThreshold: 999,
-  shippingFee: 79,
+  shippingRates: { delhiNcr: 70, north: 140, metro: 180, other: 260 },
   contactEmail: "jewelsbyricha92@gmail.com",
   contactPhone: "+91 97110 57258",
   businessHours: "Monday to Saturday, 10:00 a.m. to 6:00 p.m.",
@@ -13,7 +13,8 @@ export const DEFAULT_SETTINGS: StoreSettings = {
 
 export async function getSettings(): Promise<StoreSettings> {
   const row = await prisma.siteSettings.findUnique({ where: { key: "store" } });
-  return { ...DEFAULT_SETTINGS, ...((row?.value as Partial<StoreSettings> | null) ?? {}) };
+  const saved = (row?.value as Partial<StoreSettings> | null) ?? {};
+  return { ...DEFAULT_SETTINGS, ...saved, shippingRates: { ...DEFAULT_SETTINGS.shippingRates, ...saved.shippingRates } };
 }
 
 export async function saveSettings(next: StoreSettings) {

@@ -40,7 +40,7 @@ const EMPTY: Bootstrap = {
   collections: [],
   categories: [],
   coupons: [],
-  settings: { freeShippingThreshold: 999, shippingFee: 79, contactEmail: "", contactPhone: "", businessHours: "", instagram: "", lowStockThreshold: 5 },
+  settings: { freeShippingThreshold: 999, shippingRates: { delhiNcr: 70, north: 140, metro: 180, other: 260 }, contactEmail: "", contactPhone: "", businessHours: "", instagram: "", lowStockThreshold: 5 },
   unreadMessages: 0,
   pendingOrders: 0,
   categoryCounts: {},

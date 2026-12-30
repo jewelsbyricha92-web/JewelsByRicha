@@ -8,22 +8,29 @@ import { Instagram } from "@/components/ui/InstagramIcon";
 import { useCatalog } from "@/context/CatalogContext";
 import { ProductGrid } from "@/components/ui/ProductCard";
 import { HeroSlider } from "@/components/home/HeroSlider";
+import { MysteryJarsStrip } from "@/components/home/MysteryJarsStrip";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { HERO, cdn } from "@/data/images";
 import { categoryCover } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { IMG, sized } from "@/lib/image";
-import { freeShippingText } from "@/lib/pricing";
+import type { StoreSettings } from "@/types/shop";
 
 const rise = { initial: { opacity: 0, y: 26 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const } };
 
-const trustItems = (shippingText: string) => [
+const trustItems = (shipping: { title: string; text: string }) => [
   { icon: ShieldCheck, title: "Anti-tarnish", text: "Stays golden, wear after wear" },
   { icon: Droplets, title: "100% waterproof", text: "Showers, gym & monsoons" },
   { icon: Gem, title: "Premium quality", text: "Skin-friendly, nickel-safe" },
-  { icon: Truck, title: "Free shipping", text: shippingText },
+  { icon: Truck, ...shipping },
   { icon: Gift, title: "Gift-ready", text: "Signature JR packaging" },
 ];
+
+const shippingTrust = (s: StoreSettings) => {
+  if (s.shippingRates.delhiNcr === 0) return { title: "Free shipping", text: "Across Delhi NCR" };
+  if (s.freeShippingThreshold > 0) return { title: "Free shipping", text: `Delhi NCR, ₹${s.freeShippingThreshold.toLocaleString("en-IN")} & above` };
+  return { title: "Pan-India delivery", text: "Shipped across India" };
+};
 
 const REVIEWS = [
   { name: "Ananya Sharma", city: "Jaipur", item: "Virasat Heritage Kada", text: "I've worn my kada in the shower for three months — it still looks brand new. Looks far more expensive than it is." },
@@ -49,10 +56,12 @@ export default function HomePage() {
     <>
       <HeroSlider />
 
+      <MysteryJarsStrip />
+
       {/* ───────── TRUST STRIP (Light: Ivory Goldish Pink) ───────── */}
       <section className="border-b border-[#ebd8cc] bg-gradient-to-r from-[#fdf8f4] via-[#faf2eb] to-[#fbf1ea]">
         <div className="hide-scrollbar mx-auto flex max-w-7xl gap-8 overflow-x-auto px-5 py-7 md:grid md:grid-cols-5 md:gap-4 md:px-10 md:py-9">
-          {trustItems(freeShippingText(settings).replace("Free shipping o", "O")).map(({ icon: Icon, title, text }) => (
+          {trustItems(shippingTrust(settings)).map(({ icon: Icon, title, text }) => (
             <div key={title} className="flex shrink-0 items-center gap-3.5 md:justify-center">
               <Icon className="h-6 w-6 shrink-0 text-[#c49e49]" strokeWidth={1.25} />
               <div className="leading-tight">

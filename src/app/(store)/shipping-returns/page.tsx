@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { PolicyLayout } from "@/components/ui/PolicyLayout";
 import { getCatalogData } from "@/lib/server/catalog";
-import { alwaysShipsFree } from "@/lib/pricing";
+import { SHIPPING_REGIONS } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Shipping & returns" };
 
@@ -12,13 +12,27 @@ export default async function ShippingReturns() {
     <PolicyLayout eyebrow="Policies" title="Shipping & returns" intro="Everything you need to know about delivery, cancellations and damaged items.">
       <section>
         <h2>Shipping</h2>
+        <table className="mb-4 w-full border border-line text-left">
+          <thead>
+            <tr className="border-b border-line bg-cream"><th className="p-3 font-medium">Delivery region</th><th className="p-3 text-right font-medium">Charge</th></tr>
+          </thead>
+          <tbody>
+            {SHIPPING_REGIONS.map((r) => (
+              <tr key={r.key} className="border-b border-line last:border-0">
+                <td className="p-3"><b>{r.label}</b><span className="block text-xs text-muted">{r.areas}</span></td>
+                <td className="p-3 text-right">
+                  {s.shippingRates[r.key] === 0 ? "Free" : `₹${s.shippingRates[r.key]}`}
+                  {r.key === "delhiNcr" && s.shippingRates.delhiNcr > 0 && s.freeShippingThreshold > 0 && (
+                    <span className="block text-xs text-muted">Free on orders of ₹{s.freeShippingThreshold.toLocaleString("en-IN")} &amp; above, after discounts</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
         <ul>
           <li>We deliver across India.</li>
-          {alwaysShipsFree(s) ? (
-            <li>Shipping is <b>free on all orders</b>.</li>
-          ) : (
-            <li>Shipping is <b>free on orders of ₹{s.freeShippingThreshold.toLocaleString("en-IN")} and above</b>. Below that, a flat shipping charge of ₹{s.shippingFee} applies.</li>
-          )}
+          <li>Shipping is charged per order, based on your delivery PIN code. The exact charge is shown at checkout before you pay.</li>
           <li>Orders are packed and dispatched within 1–2 business days of payment.</li>
           <li>Delivery time after dispatch depends on your delivery address. Remote areas may take a little longer.</li>
           <li>Once your order ships we email you the tracking number, and you can also find it under My account → Orders.</li>

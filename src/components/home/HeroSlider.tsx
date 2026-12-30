@@ -6,7 +6,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { HERO } from "@/data/images";
 import { IMG, sized } from "@/lib/image";
-import { cn } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
+import { useCatalog } from "@/context/CatalogContext";
+import { MYSTERY_PATH } from "@/lib/mystery";
 
 const SLIDES = [
   {
@@ -54,17 +56,40 @@ const SLIDES = [
 ];
 
 export function HeroSlider() {
+  const { jars } = useCatalog();
+  const jarPhoto = jars.at(-1)?.images[0];
+  // while jars are on sale they open the carousel
+  const slides = jarPhoto
+    ? [
+        {
+          eyebrow: "New · Mystery Jars",
+          title: (
+            <>
+              A surprise
+              <br />
+              in <span className="font-script text-gold-mid">every jar</span>
+            </>
+          ),
+          text: `Pick your budget — from ${formatPrice(jars[0].price)} — and we fill the jar with hand-picked jewellery.`,
+          cta: { label: "Choose your jar", href: MYSTERY_PATH },
+          img: jarPhoto,
+          pos: "max-md:object-contain max-md:object-top max-md:px-12 md:object-[50%_45%]",
+        },
+        ...SLIDES,
+      ]
+    : SLIDES;
+  const count = slides.length;
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
-  const go = useCallback((n: number) => setI((n + SLIDES.length) % SLIDES.length), []);
+  const go = useCallback((n: number) => setI((n + count) % count), [count]);
 
   useEffect(() => {
     if (paused) return;
-    const t = setInterval(() => setI((x) => (x + 1) % SLIDES.length), 6500);
+    const t = setInterval(() => setI((x) => (x + 1) % count), 6500);
     return () => clearInterval(t);
-  }, [paused]);
+  }, [paused, count]);
 
-  const s = SLIDES[i];
+  const s = slides[i % count];
 
   return (
     <section
@@ -124,14 +149,14 @@ export function HeroSlider() {
         {/* controls */}
         <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex max-w-7xl items-center justify-between px-5 md:px-8">
           <div className="flex items-center gap-2" role="tablist">
-            {SLIDES.map((_, k) => (
+            {slides.map((_, k) => (
               <button key={k} role="tab" aria-selected={k === i} aria-label={`Slide ${k + 1}`} onClick={() => go(k)} className="group py-3">
                 <span className={cn("block h-[1.5px] transition-all duration-700 ease-out", k === i ? "w-14 bg-gold-mid" : "w-5 bg-ivory/30 group-hover:bg-ivory/60")} />
               </button>
             ))}
           </div>
           <div className="flex items-center gap-3 text-xs tracking-[0.2em] text-ivory/70">
-            <span className="hidden sm:block">0{i + 1} / 0{SLIDES.length}</span>
+            <span className="hidden sm:block">0{i + 1} / 0{count}</span>
             <button onClick={() => go(i - 1)} aria-label="Previous slide" className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/30 hover:border-gold-mid hover:text-gold-light"><ChevronLeft className="h-4 w-4" /></button>
             <button onClick={() => go(i + 1)} aria-label="Next slide" className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/30 hover:border-gold-mid hover:text-gold-light"><ChevronRight className="h-4 w-4" /></button>
           </div>
