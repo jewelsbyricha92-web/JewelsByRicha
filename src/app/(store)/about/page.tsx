@@ -23,10 +23,10 @@ export default function AboutPage() {
       </section>
       <section className="mx-auto max-w-3xl space-y-6 px-4 py-16 text-lg leading-relaxed text-ink-soft">
         <p>
-          Every piece is chosen for how it feels as much as how it looks — lightweight, skin-friendly and finished to stay golden through showers, workouts and long days.
+          Every piece is chosen for how it feels as much as how it looks: lightweight, skin-friendly and finished to stay golden through showers, workouts and long days.
           Our <b>Anti Tarnish</b> range is built for everyday life; our <b>Festive Collection</b> brings heirloom-inspired kadas, Kashmiri styles and sparkling American-diamond pieces for the moments that matter.
         </p>
-        <p>Premium quality, thoughtful packaging and honest prices — jewellery you&apos;ll reach for every single day.</p>
+        <p>Premium quality, thoughtful packaging and honest prices, for jewellery you&apos;ll reach for every single day.</p>
         <div className="flex justify-center pt-4">
           <Link href="/shop" className="btn-dark">Explore the collection</Link>
         </div>

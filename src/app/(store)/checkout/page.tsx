@@ -80,7 +80,7 @@ export default function CheckoutPage() {
       setOtpOpen(true);
       setVerifyMsg({
         ok: true,
-        text: r.devOtp ? `Local development: your code is ${r.devOtp}` : `We emailed a 6-digit code to ${emailNorm}. It can take a minute — check your spam folder too.`,
+        text: r.devOtp ? `Local development: your code is ${r.devOtp}` : `We emailed a 6-digit code to ${emailNorm}. It can take a minute, so check your spam folder too.`,
       });
     } catch (e) {
       setVerifyMsg({ ok: false, text: e instanceof Error ? e.message : 'Could not send the code. Please try again.' });
@@ -130,6 +130,7 @@ export default function CheckoutPage() {
   }, [subtotal]);
 
   const totals = computeTotals(subtotal, applied?.discount ?? 0, settings, form.pincode);
+  const ncrFreeFrom = totals.region === "delhiNcr" && totals.shipping ? (settings.freeShippingThreshold || null) : null;
   const regionLabel = SHIPPING_REGIONS.find((r) => r.key === totals.region)?.label;
 
   const apply = async () => {
@@ -137,7 +138,7 @@ export default function CheckoutPage() {
     try {
       const r = await api<{ code: string; discount: number }>("/api/coupons/validate", { method: "POST", body: { code, lines, email: form.email || undefined } });
       setApplied({ code: r.code, discount: r.discount });
-      setCouponMsg({ ok: true, text: `${r.code} applied — you save ${formatPrice(r.discount)}` });
+      setCouponMsg({ ok: true, text: `${r.code} applied, you save ${formatPrice(r.discount)}` });
     } catch (e) {
       setApplied(null);
       setCouponMsg({ ok: false, text: e instanceof Error ? e.message : "Could not apply this coupon" });
@@ -166,7 +167,7 @@ export default function CheckoutPage() {
     e.preventDefault();
     setError(null);
     if (!emailVerified) {
-      setError('Please verify your email address first — tap "Verify email" under the email box.');
+      setError('Please verify your email address first. Tap "Verify email" under the email box.');
       return;
     }
     setBusy(true);
@@ -215,7 +216,7 @@ export default function CheckoutPage() {
         modal: {
           ondismiss: () => {
             setBusy(false);
-            setError(`Payment was not completed. Your order ${order.id} is saved — you can pay again from My account > Orders within the hour.`);
+            setError(`Payment was not completed. Your order ${order.id} is saved, and you can pay again from My account > Orders within the hour.`);
           },
         },
       });
@@ -259,9 +260,13 @@ export default function CheckoutPage() {
 
       <dl className="space-y-2.5 border-t border-line pt-4 text-sm">
         <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatPrice(totals.subtotal)}</dd></div>
-        {totals.discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Discount ({applied?.code})</dt><dd>− {formatPrice(totals.discount)}</dd></div>}
+        {totals.discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Discount ({applied?.code})</dt><dd>-{formatPrice(totals.discount)}</dd></div>}
         <div className="flex justify-between gap-3">
-          <dt className="text-muted">Shipping{regionLabel && <span className="block text-[11px]">{regionLabel}</span>}</dt>
+          <dt className="text-muted">
+            Shipping{regionLabel && <span className="block text-[11px]">{regionLabel}</span>}
+            {/* the only place besides the shipping policy that mentions this, and only once a Delhi NCR PIN code is entered */}
+            {ncrFreeFrom !== null && <span className="block text-[11px]">Free on Delhi NCR orders of {formatPrice(ncrFreeFrom)} &amp; above</span>}
+          </dt>
           <dd className="text-right">{totals.shipping === null ? <span className="text-xs text-muted">Enter your PIN code</span> : totals.shipping === 0 ? "Free" : formatPrice(totals.shipping)}</dd>
         </div>
         <div className="flex justify-between border-t border-line pt-3 text-lg font-medium"><dt>Total</dt><dd>{formatPrice(totals.total)}</dd></div>
@@ -301,7 +306,7 @@ export default function CheckoutPage() {
                         className={cn("max-w-full border px-3 py-2 text-left text-xs transition-colors", active ? "border-gold bg-cream" : "border-line hover:border-gold")}
                       >
                         <span className="block font-medium">{a.name}{a.isDefault && <span className="ml-1.5 text-[10px] uppercase tracking-wider text-gold-deep">Default</span>}</span>
-                        <span className="block truncate text-muted">{a.line}, {a.city} – {a.pincode}</span>
+                        <span className="block truncate text-muted">{a.line}, {a.city} {a.pincode}</span>
                       </button>
                     );
                   })}
@@ -318,7 +323,7 @@ export default function CheckoutPage() {
               <div className="col-span-2">
                 <Field label="Email" type="email" value={form.email} onChange={onEmailChange} autoComplete="email" readOnly={!!user} />
                 {user ? (
-                  <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-700"><BadgeCheck className="h-4 w-4" /> Verified — your order updates will be sent here.</p>
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-700"><BadgeCheck className="h-4 w-4" /> Verified. Your order updates will be sent here.</p>
                 ) : emailVerified ? (
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-700"><BadgeCheck className="h-4 w-4" /> Email verified</p>
                 ) : (
@@ -359,12 +364,12 @@ export default function CheckoutPage() {
               <ShieldCheck className="h-5 w-5 text-gold" strokeWidth={1.4} />
               <div className="flex-1">
                 <div className="text-sm font-medium">Pay online</div>
-                <div className="text-xs text-muted">UPI, cards, netbanking &amp; wallets — you&apos;ll choose on the next screen</div>
+                <div className="text-xs text-muted">UPI, cards, netbanking &amp; wallets. You&apos;ll choose on the next screen</div>
               </div>
             </div>
             <p className="mt-4 flex items-center gap-2 text-xs text-muted"><Lock className="h-3.5 w-3.5" /> Payments are processed securely by Razorpay. We never see your card details.</p>
             <p className="mt-3 text-xs leading-relaxed text-muted">
-              All orders are prepaid. Orders can&apos;t be cancelled or returned once placed; a damaged item is replaced free — see our{" "}
+              All orders are prepaid. Orders can&apos;t be cancelled or returned once placed; a damaged item is replaced free. See our{" "}
               <Link href="/shipping-returns" target="_blank" className="underline">Shipping &amp; returns</Link> and <Link href="/terms" target="_blank" className="underline">Terms</Link>.
             </p>
           </section>

@@ -3,7 +3,7 @@ export const BRAND = {
   shortName: "JR",
   tagline: "Timeless • Trendy • Yours",
   positioning:
-    "Premium anti-tarnish, waterproof jewellery — from festive heirloom-inspired pieces to everyday essentials.",
+    "Premium anti-tarnish, waterproof jewellery, from festive heirloom-inspired pieces to everyday essentials.",
   contact: {
     email: "jewelsbyricha92@gmail.com",
     phone: "+91 97110 57258",

@@ -16,7 +16,7 @@ export default function AllCategoriesPage() {
             <Link href="/" className="hover:text-ink">Home</Link><span className="mx-2">/</span><span className="text-ink">All categories</span>
           </nav>
           <h1 className="font-serif text-5xl font-light md:text-6xl">All categories</h1>
-          <p className="mx-auto mt-3 max-w-xl text-ink-soft">Browse every piece by type — from heritage kadas to everyday studs.</p>
+          <p className="mx-auto mt-3 max-w-xl text-ink-soft">Browse every piece by type, from heritage kadas to everyday studs.</p>
         </div>
       </section>
 

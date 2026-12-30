@@ -1,7 +1,7 @@
 import type { Category as DbCategory, Collection as DbCollection, Coupon as DbCoupon, Order as DbOrder, OrderItem as DbOrderItem, Product as DbProduct, ProductImage, User } from "@prisma/client";
 import type { ArtKind, Category, Collection, Coupon, Customer, Order, Product, ProductBadge, ShippingAddress } from "@/types/shop";
 
-export const toCollection = (c: DbCollection): Collection => ({ id: c.id, name: c.name, slug: c.slug, tagline: c.tagline ?? "", description: c.description ?? "" });
+export const toCollection = (c: DbCollection): Collection => ({ id: c.id, name: c.name, slug: c.slug, tagline: c.tagline ?? "", description: c.description ?? "", imageUrl: c.imageUrl ?? undefined, sortOrder: c.sortOrder });
 
 export const toCategory = (c: DbCategory): Category => ({
   id: c.id,
@@ -73,7 +73,7 @@ export function toOrder(o: DbOrder & { items: DbOrderItem[] }): Order {
     paymentMethod: o.paymentMethod,
     paymentStatus: o.paymentStatus,
     status: o.status,
-    address: `${a.line}, ${a.city}, ${a.state} – ${a.pincode}`,
+    address: `${a.line}, ${a.city}, ${a.state} ${a.pincode}`,
     shippingAddress: a,
     trackingNumber: o.trackingNumber ?? undefined,
     createdAt: o.createdAt.toISOString(),

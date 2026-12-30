@@ -3,17 +3,14 @@
 import Link from "@/components/ui/Link";
 import { ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { useCatalog } from "@/context/CatalogContext";
 import { formatPrice } from "@/lib/utils";
-import { MAX_PER_ITEM, toFreeShipping } from "@/lib/pricing";
+import { MAX_PER_ITEM } from "@/lib/pricing";
 import { ProductVisual } from "@/components/ui/ProductVisual";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 
 export function CartDrawer() {
-  const { settings } = useCatalog();
   const { items, isDrawerOpen, setIsDrawerOpen, subtotal, removeFromCart, updateQuantity } = useCart();
   const close = () => setIsDrawerOpen(false);
-  const remaining = toFreeShipping(subtotal, settings);
 
   return (
     <div className={`fixed inset-0 z-[60] ${isDrawerOpen ? "" : "pointer-events-none"}`} aria-hidden={!isDrawerOpen}>
@@ -38,18 +35,6 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            {remaining !== null && (
-              <div className="border-b border-blush-border/50 bg-blush-soft px-6 py-3.5 text-xs text-ink-soft">
-                {remaining > 0 ? (
-                  <>Delhi NCR: add <b>{formatPrice(remaining)}</b> more for free shipping</>
-                ) : (
-                  <>You&apos;ve unlocked <b>free shipping</b> in Delhi NCR ✦</>
-                )}
-                <div className="mt-2.5 h-1 bg-blush-border/60">
-                  <div className="h-full bg-gold transition-all duration-500" style={{ width: `${remaining > 0 ? (subtotal / settings.freeShippingThreshold) * 100 : 100}%` }} />
-                </div>
-              </div>
-            )}
             <ul className="flex-1 divide-y divide-line/60 overflow-y-auto px-6">
               {items.map(({ product, quantity }) => (
                 <li key={product.id} className="flex gap-4 py-5">

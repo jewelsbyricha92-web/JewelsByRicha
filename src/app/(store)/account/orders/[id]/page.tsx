@@ -43,7 +43,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
   const payNow = async () => {
     setBusy(true);
     try {
-      if (await payForOrder(o.id)) showToast("Payment received — thank you!");
+      if (await payForOrder(o.id)) showToast("Payment received, thank you!");
       load();
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Payment could not be completed");
@@ -124,7 +124,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
                 <dd>− {formatPrice(o.discount)}</dd>
               </div>
             )}
-            <div className="flex justify-between"><dt className="text-muted">Shipping</dt><dd className={o.shipping ? "" : "text-emerald-700"}>{o.shipping ? formatPrice(o.shipping) : "Free"}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">Shipping</dt><dd>{formatPrice(o.shipping)}</dd></div>
             <div className="flex justify-between border-t border-line pt-3 text-base font-medium"><dt>Total paid</dt><dd>{formatPrice(o.total)}</dd></div>
             {o.discount > 0 && <p className="bg-emerald-50 px-3 py-2 text-xs text-emerald-800">You saved {formatPrice(o.discount)} on this order.</p>}
           </dl>
@@ -136,7 +136,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
         <section className="border border-line bg-white p-5 text-sm">
           <h3 className="mb-3 flex items-center gap-2 font-serif text-lg"><MapPin className="h-4 w-4 text-gold" /> Delivery address</h3>
           <p className="font-medium">{a?.name ?? o.customerName}</p>
-          <p className="mt-1 text-muted">{a ? `${a.line}, ${a.city}, ${a.state} – ${a.pincode}` : o.address}</p>
+          <p className="mt-1 text-muted">{a ? `${a.line}, ${a.city}, ${a.state} ${a.pincode}` : o.address}</p>
         </section>
         <section className="border border-line bg-white p-5 text-sm">
           <h3 className="mb-3 flex items-center gap-2 font-serif text-lg"><Mail className="h-4 w-4 text-gold" /> Contact</h3>
@@ -151,7 +151,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
       </div>
 
       <p className="mt-8 text-xs text-muted">
-        Received a damaged piece? Email us an unboxing video within 48 hours of delivery — see <Link href="/shipping-returns" className="underline">Shipping &amp; returns</Link>. Need help with this order? <Link href="/contact" className="underline">Contact us</Link>.
+        Received a damaged piece? Email us an unboxing video within 48 hours of delivery, see <Link href="/shipping-returns" className="underline">Shipping &amp; returns</Link>. Need help with this order? <Link href="/contact" className="underline">Contact us</Link>.
       </p>
     </div>
   );

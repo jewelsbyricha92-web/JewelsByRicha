@@ -8,6 +8,7 @@ export const COLLECTIONS: Collection[] = [
     tagline: "Heirloom-inspired. Made to be noticed.",
     description:
       "Statement kadas, Kashmiri-inspired pieces and sparkling American-diamond sets for festivals, parties and every celebration in between.",
+    sortOrder: 0,
   },
   {
     id: "col-anti-tarnish",
@@ -15,7 +16,8 @@ export const COLLECTIONS: Collection[] = [
     slug: "anti-tarnish",
     tagline: "Waterproof. Skin-friendly. Everyday gold.",
     description:
-      "Daily-wear jewellery that stays golden through showers, workouts and monsoons — anti-tarnish and waterproof by design.",
+      "Daily-wear jewellery that stays golden through showers, workouts and monsoons, anti-tarnish and waterproof by design.",
+    sortOrder: 1,
   },
 ];
 

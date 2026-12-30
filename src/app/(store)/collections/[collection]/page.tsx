@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { MYSTERY_PATH, MYSTERY_SLUG } from "@/lib/mystery";
+import { shopCollections } from "@/lib/catalog";
 import { getCatalogData } from "@/lib/server/catalog";
 import { ShopView } from "@/components/shop/ShopView";
 
@@ -10,7 +11,7 @@ export function generateStaticParams() {
   return [];
 }
 
-const find = async (slug: string) => (await getCatalogData()).collections.find((c) => c.slug === slug);
+const find = async (slug: string) => shopCollections(await getCatalogData()).find((c) => c.slug === slug);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { collection } = await params;

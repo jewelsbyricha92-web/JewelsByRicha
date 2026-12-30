@@ -3,7 +3,7 @@
 import Link from "@/components/ui/Link";
 import Image from "next/image";
 import { useState } from "react";
-import { Heart, Menu, Search, ShoppingBag, Sparkles, User, X } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
@@ -54,7 +54,7 @@ export function Navbar() {
         </div>
 
         {/* logo */}
-        <Link href="/" className="flex items-center gap-2.5" aria-label="Jewels by Richa — home">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="Jewels by Richa, home">
           <Image src="/logo-sm.png" alt="Jewels by Richa" width={52} height={52} className="h-12 w-12 rounded-full md:h-[54px] md:w-[54px]" />
           <span className="hidden leading-none sm:block">
             <span className="block font-serif text-[1.3rem] font-light tracking-[0.35em]">JEWELS</span>
@@ -98,7 +98,7 @@ export function Navbar() {
             </div>
             {jars.length > 0 && (
               <Link href={MYSTERY_PATH} onClick={() => setMobile(false)} className="flex items-center gap-2 border-b border-line py-3 text-sm font-semibold uppercase tracking-[0.18em] text-gold-deep">
-                <Sparkles className="h-4 w-4" /> Mystery Jars
+                Mystery Jars
               </Link>
             )}
             <Link href="/new-arrivals" onClick={() => setMobile(false)} className="border-b border-line py-3 text-sm font-medium uppercase tracking-[0.18em]">
@@ -139,9 +139,8 @@ function JarsPill({ className }: { className: string }) {
     <Link
       href={MYSTERY_PATH}
       aria-label="Mystery Jars"
-      className={`${className} items-center gap-1.5 whitespace-nowrap rounded-full border border-gold bg-ink px-2.5 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-gold-light transition-colors hover:bg-ink-soft md:px-3.5 md:text-[10.5px]`}
+      className={`${className} items-center whitespace-nowrap rounded-full border border-gold bg-ink px-2.5 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-gold-light transition-colors hover:bg-ink-soft md:px-3.5 md:text-[10.5px]`}
     >
-      <Sparkles className="h-3 w-3" />
       <span className="sm:hidden lg:inline xl:hidden">Jars</span>
       <span className="hidden sm:inline lg:hidden xl:inline">Mystery Jars</span>
     </Link>

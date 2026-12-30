@@ -35,7 +35,7 @@ async function loadCatalog(): Promise<CatalogData> {
  * the product page loads the full record itself). Cached, so visitors don't reach the database; admin changes and sell-outs
  * clear it (lib/server/revalidate.ts). If the database is unreachable this throws, and the last good page keeps being served.
  */
-export const getCatalogData = unstable_cache(loadCatalog, ["catalog-v2"], { tags: [CATALOG_TAG], revalidate: 86400 });
+export const getCatalogData = unstable_cache(loadCatalog, ["catalog-v3"], { tags: [CATALOG_TAG], revalidate: 86400 });
 
 /** Find an active product by its URL slug (shared between the page and its metadata). */
 export const findProductBySlug = cache(async (slug: string): Promise<Product | null> => {

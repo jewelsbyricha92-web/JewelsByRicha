@@ -23,7 +23,7 @@ interface Row {
 export default function AdminCustomers() {
   const [q, setQ] = useState("");
   const list = useAdminList<Row>("/api/admin/customers", "customers", { q });
-  const place = (c: Row) => [c.city, c.state].filter(Boolean).join(", ") || "—";
+  const place = (c: Row) => [c.city, c.state].filter(Boolean).join(", ") || "-";
 
   return (
     <div>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ShopView } from "@/components/shop/ShopView";
 
 export const metadata: Metadata = {
-  title: "Bestsellers — Jewels by Richa",
+  title: "Bestsellers",
   description: "Our most loved and highest rated 18K gold-plated jewellery pieces.",
 };
 

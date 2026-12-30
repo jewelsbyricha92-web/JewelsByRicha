@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { MYSTERY_PATH, MYSTERY_SLUG } from "@/lib/mystery";
+import { shopCollections } from "@/lib/catalog";
 import { getCatalogData } from "@/lib/server/catalog";
 import { ShopView } from "@/components/shop/ShopView";
 
@@ -19,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryPage({ params }: Props) {
   const { collection, category } = await params;
   if (collection === MYSTERY_SLUG) redirect(MYSTERY_PATH);
-  const { categories, collections } = await getCatalogData();
-  const cat = categories.find((c) => c.slug === category);
-  if (!cat || !cat.active || collections.find((c) => c.id === cat.collectionId)?.slug !== collection) notFound();
+  const data = await getCatalogData();
+  const cat = data.categories.find((c) => c.slug === category);
+  if (!cat || !cat.active || shopCollections(data).find((c) => c.id === cat.collectionId)?.slug !== collection) notFound();
   return <ShopView collectionSlug={collection} categorySlug={category} />;
 }

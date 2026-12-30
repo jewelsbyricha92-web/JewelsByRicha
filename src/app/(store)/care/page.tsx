@@ -9,7 +9,7 @@ export default function CarePage() {
       <section>
         <h2>Anti Tarnish range</h2>
         <ul>
-          <li>Waterproof — safe in the shower, pool and gym.</li>
+          <li>Waterproof, so it is safe in the shower, pool and gym.</li>
           <li>Pat dry with a soft cloth after water or sweat exposure.</li>
           <li>Avoid direct contact with perfume, bleach and harsh chemicals.</li>
           <li>Store in the pouch provided when not in use.</li>
@@ -18,7 +18,7 @@ export default function CarePage() {
       <section>
         <h2>Festive Collection</h2>
         <ul>
-          <li>Put jewellery on last — after makeup, perfume and hairspray.</li>
+          <li>Put jewellery on last, after makeup, perfume and hairspray.</li>
           <li>Remove before bathing, swimming or exercising.</li>
           <li>Wipe gently with a soft dry cloth after wearing.</li>
           <li>Store each piece separately in the box provided, away from moisture.</li>

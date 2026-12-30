@@ -42,6 +42,6 @@ export const POST = handle(async (req: Request) => {
     throw new ApiError(400, "Payment could not be confirmed");
   }
   const paid = await markOrderPaid(order.id, { providerOrderId: razorpayOrderId, providerPaymentId: razorpayPaymentId, method: String(rp.method ?? "") });
-  if (paid.status === "CANCELLED") throw new ApiError(409, `We received your payment, but order ${order.number} had already expired. Please contact us — we'll sort it out.`);
+  if (paid.status === "CANCELLED") throw new ApiError(409, `We received your payment, but order ${order.number} had already expired. Please contact us and we'll sort it out.`);
   return ok({ ok: true });
 });

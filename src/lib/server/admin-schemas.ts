@@ -30,6 +30,14 @@ export const productSchema = z.object({
   isNew: z.boolean().default(false),
 });
 
+export const collectionSchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  tagline: z.string().trim().max(80).default(""),
+  description: z.string().trim().max(300).default(""),
+  imageUrl: imageUrl.nullable().default(null),
+  sortOrder: z.number().int().min(0).max(999).default(0),
+});
+
 export const categorySchema = z.object({
   name: z.string().trim().min(2).max(80),
   slug: slug.optional().or(z.literal("")),

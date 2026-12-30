@@ -28,7 +28,7 @@ export default function ContactPage() {
             setBusy(true);
             try {
               await api("/api/contact", { method: "POST", body: f });
-              showToast("Message sent — we'll reply soon");
+              showToast("Message sent. We'll reply soon");
               setF({ name: "", email: "", message: "" });
             } catch (err) {
               showToast(err instanceof Error ? err.message : "Could not send your message");

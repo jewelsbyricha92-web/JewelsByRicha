@@ -10,14 +10,14 @@ import { ProductGrid } from "@/components/ui/ProductCard";
 import { cn } from "@/lib/utils";
 import { HERO } from "@/data/images";
 import { IMG, sized } from "@/lib/image";
-import { categoryCover } from "@/lib/catalog";
+import { categoryCover, collectionCover } from "@/lib/catalog";
 
 type Sort = "featured" | "price-asc" | "price-desc" | "newest" | "rating";
 const PRICE_BANDS = [
   { id: "all", label: "All prices", min: 0, max: Infinity },
   { id: "u500", label: "Under ₹500", min: 0, max: 500 },
-  { id: "500-1000", label: "₹500 – ₹1,000", min: 500, max: 1000 },
-  { id: "1000-1500", label: "₹1,000 – ₹1,500", min: 1000, max: 1500 },
+  { id: "500-1000", label: "₹500 to ₹1,000", min: 500, max: 1000 },
+  { id: "1000-1500", label: "₹1,000 to ₹1,500", min: 1000, max: 1500 },
   { id: "o1500", label: "Above ₹1,500", min: 1500, max: Infinity },
 ];
 
@@ -69,10 +69,8 @@ export function ShopView({
       ? HERO.hoops
       : presetFilter === "bestsellers"
       ? HERO.kada
-      : collection?.slug === "festive"
-      ? HERO.jhumka
-      : collection?.slug === "anti-tarnish"
-      ? HERO.necklace
+      : collection
+      ? collectionCover(collection, products)
       : HERO.hoops);
   const title =
     category?.name ??
@@ -86,10 +84,10 @@ export function ShopView({
     category?.description ??
     collection?.description ??
     (presetFilter === "new-arrivals"
-      ? "Freshly dropped designs — 18K gold plated, anti-tarnish, waterproof and crafted to elevate every day."
+      ? "Freshly dropped designs, 18K gold plated, anti-tarnish, waterproof and crafted to elevate every day."
       : presetFilter === "bestsellers"
-      ? "Our most coveted, tried and loved jewellery pieces — adored by thousands."
-      : "Every piece from Jewels by Richa — anti-tarnish, waterproof and made to be worn daily.");
+      ? "Our most coveted, tried and loved jewellery pieces."
+      : "Every piece from Jewels by Richa, anti-tarnish, waterproof and made to be worn daily.");
 
   return (
     <div>

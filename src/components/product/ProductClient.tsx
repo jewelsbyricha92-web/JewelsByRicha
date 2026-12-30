@@ -12,10 +12,10 @@ import { ProductGrid } from "@/components/ui/ProductCard";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { cn, discountPct, formatPrice } from "@/lib/utils";
 import type { Product } from "@/types/shop";
-import { freeShippingText, MAX_PER_ITEM } from "@/lib/pricing";
+import { MAX_PER_ITEM } from "@/lib/pricing";
 
 export function ProductClient({ product }: { product: Product }) {
-  const { products, getCategory, collections, settings } = useCatalog();
+  const { products, getCategory, collections } = useCatalog();
   const { addToCart } = useCart();
   const { has, toggle } = useWishlist();
   const router = useRouter();
@@ -37,7 +37,7 @@ export function ProductClient({ product }: { product: Product }) {
     ["Description", product.description],
     ["Material & finish", product.material],
     ["Care instructions", product.careInstructions],
-    ["Shipping & replacement", `Dispatched within 1–2 business days; delivery time depends on your delivery address. We ship across India. ${freeShippingText(settings)}; charges for your PIN code are shown at checkout. All orders are prepaid and are not eligible for cancellation or return; a damaged piece is replaced free of charge (an unboxing video is required).`],
+    ["Shipping & replacement", `Dispatched within 1 to 2 business days; delivery time depends on your delivery address. We ship across India, and the charge for your PIN code is shown at checkout. All orders are prepaid and are not eligible for cancellation or return; a damaged piece is replaced free of charge (an unboxing video is required).`],
   ];
 
   const onScroll = () => {
@@ -118,7 +118,7 @@ export function ProductClient({ product }: { product: Product }) {
               </>
             )}
           </div>
-          <p className="mt-1 text-xs text-muted/80">Inclusive of all taxes · {freeShippingText(settings)}</p>
+          <p className="mt-1 text-xs text-muted/80">Inclusive of all taxes</p>
 
           <p className="mt-6 leading-relaxed text-ink-soft/90">{product.shortDescription}</p>
 

@@ -1,19 +1,19 @@
 "use client";
 
 import Link from "@/components/ui/Link";
-import { Droplets, Gift, ShieldCheck, ShoppingBag, Trash2, Truck } from "lucide-react";
+import { Droplets, Gift, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { ProductVisual } from "@/components/ui/ProductVisual";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
-import { MAX_PER_ITEM, toFreeShipping } from "@/lib/pricing";
+import { MAX_PER_ITEM } from "@/lib/pricing";
 import { ProductGrid } from "@/components/ui/ProductCard";
 import { CheckoutSteps } from "@/components/ui/CheckoutSteps";
 import { formatPrice } from "@/lib/utils";
 
 export default function CartPage() {
   const { items, subtotal, updateQuantity, removeFromCart, ready } = useCart();
-  const { products, getCategory, settings } = useCatalog();
+  const { products, getCategory } = useCatalog();
 
   if (!ready) return <div className="py-32 text-center text-muted">Loading…</div>;
 
@@ -37,9 +37,6 @@ export default function CartPage() {
       </div>
     );
 
-  const remaining = toFreeShipping(subtotal, settings);
-  const pct = remaining ? (subtotal / settings.freeShippingThreshold) * 100 : 100;
-
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-8 md:px-8 md:pb-20 md:pt-12">
       <CheckoutSteps current={0} />
@@ -50,17 +47,6 @@ export default function CartPage() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
         <div>
-          {/* free shipping meter (Delhi NCR only) */}
-          {remaining !== null && (
-            <div className="mb-6 border border-gold-light bg-cream p-4 text-sm">
-              <div className="flex items-center gap-2">
-                <Truck className="h-4 w-4 shrink-0 text-gold" />
-                {remaining > 0 ? <span>Delhi NCR: add <b>{formatPrice(remaining)}</b> more for <b>free shipping</b></span> : <span>You&apos;ve unlocked <b>free shipping</b> in Delhi NCR ✦</span>}
-              </div>
-              <div className="mt-3 h-1 bg-beige"><div className="h-full bg-gold transition-all duration-500" style={{ width: `${pct}%` }} /></div>
-            </div>
-          )}
-
           <ul className="divide-y divide-line border-y border-line">
             {items.map(({ product, quantity }) => (
               <li key={product.id} className="flex gap-4 py-5 md:gap-6 md:py-6">

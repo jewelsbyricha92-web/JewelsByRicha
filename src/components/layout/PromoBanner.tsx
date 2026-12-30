@@ -2,18 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { useCatalog } from "@/context/CatalogContext";
-import { freeShippingText } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import { MYSTERY_PATH } from "@/lib/mystery";
 import Link from "@/components/ui/Link";
 
 export function PromoBanner() {
-  const { settings, jars } = useCatalog();
+  const { jars } = useCatalog();
   const messages: { text: string; href?: string }[] = [
-    ...(jars.length ? [{ text: `New: Mystery Jars from ${formatPrice(jars[0].price)} →`, href: MYSTERY_PATH }] : []),
-    { text: freeShippingText(settings) },
     { text: "Anti-tarnish · Waterproof · Premium quality" },
     { text: "Gift-ready packaging · Free replacement on damaged items" },
+    ...(jars.length ? [{ text: `Mystery Jars from ${formatPrice(jars[0].price)}`, href: MYSTERY_PATH }] : []),
   ];
   const count = messages.length;
   const [i, setI] = useState(0);

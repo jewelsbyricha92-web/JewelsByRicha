@@ -23,6 +23,9 @@ export interface Collection {
   slug: string;
   tagline: string;
   description: string;
+  /** Cover photo; without one the first product photo is used. */
+  imageUrl?: string;
+  sortOrder: number;
 }
 
 export interface Category {

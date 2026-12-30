@@ -18,7 +18,7 @@ export default async function PrivacyPage() {
         <ul>
           <li>To process and deliver your orders and send order updates.</li>
           <li>To manage your account, send one-time passwords (OTP) and reply to your messages.</li>
-          <li>To send news and offers, only if you have subscribed — you can unsubscribe at any time.</li>
+          <li>To send news and offers, only if you have subscribed. You can unsubscribe at any time.</li>
           <li>To prevent fraud and keep the website safe.</li>
         </ul>
       </section>
@@ -30,7 +30,7 @@ export default async function PrivacyPage() {
 
       <section>
         <h2>Who we share it with</h2>
-        <p>We do not sell your personal information. We share only what is needed with the services that help us run the store — our payment provider, courier partners (name, phone and address, to deliver your parcel), and email and hosting providers. They may use your data only for these purposes.</p>
+        <p>We do not sell your personal information. We share only what is needed with the services that help us run the store: our payment provider, courier partners (name, phone and address, to deliver your parcel), and email and hosting providers. They may use your data only for these purposes.</p>
       </section>
 
       <section>

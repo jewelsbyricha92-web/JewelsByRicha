@@ -1,26 +1,72 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAdmin } from "@/context/AdminContext";
 import { useToast } from "@/context/ToastContext";
-import { Field, Modal, PageHeader, Toggle } from "@/components/admin/ui";
+import { EmptyRow, Field, Modal, PageHeader, Toggle } from "@/components/admin/ui";
+import { IMG, sized } from "@/lib/image";
+import { MYSTERY_SLUG } from "@/lib/mystery";
+import { uploadPhoto } from "@/lib/upload";
 import { slugify } from "@/lib/utils";
-import type { ArtKind, Category } from "@/types/shop";
+import type { ArtKind, Category, Collection } from "@/types/shop";
 
 const KINDS: ArtKind[] = ["watch", "necklace", "chain-necklace", "pendant", "mangalsutra", "combo", "bangle", "bracelet", "chain-bracelet", "ring", "hoop", "stud", "drop"];
 const MAX_HOME = 8;
 
 export default function AdminCategories() {
-  const { categories, collections, categoryCounts, saveCategory, deleteCategory } = useAdmin();
+  const { categories, collections, categoryCounts, saveCollection, deleteCollection, saveCategory, deleteCategory } = useAdmin();
   const { showToast } = useToast();
   const [editing, setEditing] = useState<{ cat: Category; isNew: boolean } | null>(null);
+  const [editingCol, setEditingCol] = useState<{ col: Collection; isNew: boolean } | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const homeCount = categories.filter((c) => c.showOnHome).length;
   const count = (id: string) => categoryCounts[id] ?? 0;
   const fail = (e: unknown) => showToast(e instanceof Error ? e.message : "Something went wrong");
+
+  const openCollection = (col: Collection | null) => {
+    setError(null);
+    const lastOrder = Math.max(-1, ...collections.filter((c) => c.slug !== MYSTERY_SLUG).map((c) => c.sortOrder));
+    setEditingCol(col ? { col, isNew: false } : { isNew: true, col: { id: "new", name: "", slug: "", tagline: "", description: "", sortOrder: lastOrder + 1 } });
+  };
+  const setCol = (patch: Partial<Collection>) => setEditingCol((x) => x && { ...x, col: { ...x.col, ...patch } });
+
+  const pickPhoto = async (file?: File) => {
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+    try {
+      setCol({ imageUrl: await uploadPhoto(file) });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const saveCol = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCol) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await saveCollection(editingCol.col, editingCol.isNew);
+      showToast(editingCol.isNew ? "Collection added. Now add a category to it." : "Collection saved");
+      setEditingCol(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const removeCol = (col: Collection) => {
+    if (categories.some((c) => c.collectionId === col.id)) return showToast("Move or delete the categories in this collection first");
+    if (confirm(`Delete collection “${col.name}”?`)) deleteCollection(col.id).then(() => showToast("Collection deleted")).catch(fail);
+  };
 
   const startNew = (collectionId: string) =>
     setEditing({ isNew: true, cat: { id: "new", name: "", slug: "", collectionId, kind: "ring", description: "", active: true, showOnHome: false, sortOrder: categories.filter((c) => c.collectionId === collectionId).length + 1 } });
@@ -43,7 +89,7 @@ export default function AdminCategories() {
 
   return (
     <div>
-      <PageHeader title="Categories" subtitle={`Collections group your categories — the storefront menu is built from this. ${homeCount} of ${MAX_HOME} shown on the homepage.`} />
+      <PageHeader title="Categories" subtitle={`Every category belongs to a collection. ${homeCount} of ${MAX_HOME} categories shown on the homepage.`} actions={<button onClick={() => openCollection(null)} className="a-btn-dark"><Plus className="h-4 w-4" /> Add collection</button>} />
 
       <div className="space-y-8">
         {collections.map((col) => (
@@ -52,8 +98,19 @@ export default function AdminCategories() {
               <div>
                 <h2 className="font-serif text-2xl font-semibold">{col.name}</h2>
                 <p className="text-xs text-muted">{col.tagline}</p>
+                {col.slug !== MYSTERY_SLUG && !categories.some((c) => c.collectionId === col.id && count(c.id) > 0) && (
+                  <p className="mt-1 text-xs text-gold-deep">Not on the website yet. It appears once one of its categories has a live product.</p>
+                )}
               </div>
-              <button onClick={() => startNew(col.id)} className="a-btn-dark"><Plus className="h-4 w-4" /> Add category</button>
+              <div className="flex items-center gap-1">
+                {col.slug !== MYSTERY_SLUG && (
+                  <>
+                    <button onClick={() => openCollection(col)} className="rounded-md p-2 text-muted hover:bg-cream hover:text-ink" aria-label={`Edit collection ${col.name}`}><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => removeCol(col)} className="rounded-md p-2 text-muted hover:bg-red-50 hover:text-red-700" aria-label={`Delete collection ${col.name}`}><Trash2 className="h-4 w-4" /></button>
+                  </>
+                )}
+                <button onClick={() => { setError(null); startNew(col.id); }} className="a-btn-ghost ml-1"><Plus className="h-4 w-4" /> Add category</button>
+              </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px]">
@@ -81,12 +138,41 @@ export default function AdminCategories() {
                       </td>
                     </tr>
                   ))}
+                  {!categories.some((c) => c.collectionId === col.id) && <EmptyRow cols={7} text="No categories yet. Add one, then add products to it." />}
                 </tbody>
               </table>
             </div>
           </section>
         ))}
       </div>
+
+      <Modal open={!!editingCol} onClose={() => setEditingCol(null)} title={editingCol?.isNew ? "New collection" : "Edit collection"}>
+        {editingCol && (
+          <form onSubmit={saveCol} className="space-y-4">
+            {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
+            <Field label="Name"><input required minLength={2} maxLength={60} className="a-input" value={editingCol.col.name} onChange={(e) => setCol({ name: e.target.value })} placeholder="Wedding Collection" /></Field>
+            <Field label="Short line" hint="Optional, shown with the name on the website"><input maxLength={80} className="a-input" value={editingCol.col.tagline} onChange={(e) => setCol({ tagline: e.target.value })} /></Field>
+            <Field label="Description" hint="Optional"><textarea rows={2} maxLength={300} className="a-input" value={editingCol.col.description} onChange={(e) => setCol({ description: e.target.value })} /></Field>
+            <div>
+              <span className="mb-1 block text-xs font-medium text-ink-soft">Cover photo</span>
+              <div className="flex items-center gap-3">
+                {editingCol.col.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={sized(editingCol.col.imageUrl, IMG.card)} alt="" className="h-20 w-16 rounded-lg object-cover" />
+                )}
+                <label className="a-btn-ghost cursor-pointer">
+                  <ImagePlus className="h-4 w-4" /> {uploading ? "Uploading…" : editingCol.col.imageUrl ? "Change" : "Upload"}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+                </label>
+                {editingCol.col.imageUrl && <button type="button" className="text-xs text-muted underline" onClick={() => setCol({ imageUrl: undefined })}>Remove</button>}
+              </div>
+              <span className="mt-1 block text-[11px] text-muted">Optional. Without one, a photo from the collection is used.</span>
+            </div>
+            <Field label="Sort order" hint="Lower numbers come first"><input type="number" min={0} max={999} className="a-input" value={editingCol.col.sortOrder} onChange={(e) => setCol({ sortOrder: Number(e.target.value) })} /></Field>
+            <div className="flex justify-end gap-2 pt-2"><button type="button" className="a-btn-ghost" onClick={() => setEditingCol(null)}>Cancel</button><button disabled={saving || uploading} className="a-btn-dark">{saving ? "Saving…" : "Save collection"}</button></div>
+          </form>
+        )}
+      </Modal>
 
       <Modal open={!!editing} onClose={() => setEditing(null)} title={editing?.isNew ? "New category" : "Edit category"}>
         {editing && (

@@ -75,7 +75,7 @@ export default function AddressesPage() {
           {(list ?? []).map((a) => (
             <div key={a.id} className="relative border border-line bg-white p-5 text-sm">
               <div className="font-medium">{a.name} {a.isDefault && <span className="ml-1 rounded-full bg-cream px-2 py-0.5 text-[10px] uppercase tracking-wider text-gold-deep">Default</span>}</div>
-              <div className="text-muted">{a.line}, {a.city}, {a.state} – {a.pincode}</div>
+              <div className="text-muted">{a.line}, {a.city}, {a.state} {a.pincode}</div>
               <div className="text-muted">{a.phone}</div>
               {!a.isDefault && <button onClick={() => makeDefault(a)} className="mt-3 text-xs text-gold-deep underline">Make default</button>}
               <button onClick={() => remove(a.id)} aria-label="Delete" className="absolute right-4 top-4 text-muted hover:text-red-700">

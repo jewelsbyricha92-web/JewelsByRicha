@@ -33,7 +33,7 @@ export default function AdminSettings() {
   };
 
   const services = [
-    { name: "Razorpay payments", on: integrations.razorpay, hint: "Add RAZORPAY_KEY_ID / KEY_SECRET to go live. Until then online payments run in a test (mock) mode — never use that on the live site." },
+    { name: "Razorpay payments", on: integrations.razorpay, hint: "Add RAZORPAY_KEY_ID / KEY_SECRET to go live. Until then online payments run in a test (mock) mode. Never use that on the live site." },
     { name: "Cloudinary image storage", on: integrations.cloudinary, hint: "Add CLOUDINARY_* keys. Without them photos are saved on the server's disk (fine for local use only)." },
     { name: "Order & OTP emails (SMTP)", on: integrations.email, hint: "Add SMTP_* settings. Without them emails are only printed in the server log." },
   ];
@@ -71,7 +71,7 @@ export default function AdminSettings() {
             {services.map((x) => (
               <li key={x.name} className="flex items-start gap-3 py-3 text-sm">
                 {x.on ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" /> : <CircleSlash className="mt-0.5 h-5 w-5 shrink-0 text-muted" />}
-                <div><div className="font-medium">{x.name} <span className={x.on ? "text-emerald-700" : "text-muted"}>— {x.on ? "connected" : "not connected"}</span></div>{!x.on && <div className="text-xs text-muted">{x.hint}</div>}</div>
+                <div><div className="font-medium">{x.name} <span className={x.on ? "text-emerald-700" : "text-muted"}>({x.on ? "connected" : "not connected"})</span></div>{!x.on && <div className="text-xs text-muted">{x.hint}</div>}</div>
               </li>
             ))}
           </ul>

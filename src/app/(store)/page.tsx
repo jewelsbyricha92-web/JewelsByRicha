@@ -3,37 +3,32 @@
 import Link from "@/components/ui/Link";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Droplets, Gem, Gift, ShieldCheck, Star, Truck, Quote } from "lucide-react";
+import { ArrowRight, Droplets, Gem, Gift, ShieldCheck, Star, Quote } from "lucide-react";
 import { Instagram } from "@/components/ui/InstagramIcon";
 import { useCatalog } from "@/context/CatalogContext";
 import { ProductGrid } from "@/components/ui/ProductCard";
 import { HeroSlider } from "@/components/home/HeroSlider";
 import { MysteryJarsStrip } from "@/components/home/MysteryJarsStrip";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { HERO, cdn } from "@/data/images";
-import { categoryCover } from "@/lib/catalog";
+import { cdn } from "@/data/images";
+import { categoryCover, collectionCover } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { IMG, sized } from "@/lib/image";
-import type { StoreSettings } from "@/types/shop";
 
 const rise = { initial: { opacity: 0, y: 26 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const } };
 
-const trustItems = (shipping: { title: string; text: string }) => [
+const TRUST = [
   { icon: ShieldCheck, title: "Anti-tarnish", text: "Stays golden, wear after wear" },
   { icon: Droplets, title: "100% waterproof", text: "Showers, gym & monsoons" },
   { icon: Gem, title: "Premium quality", text: "Skin-friendly, nickel-safe" },
-  { icon: Truck, ...shipping },
   { icon: Gift, title: "Gift-ready", text: "Signature JR packaging" },
 ];
 
-const shippingTrust = (s: StoreSettings) => {
-  if (s.shippingRates.delhiNcr === 0) return { title: "Free shipping", text: "Across Delhi NCR" };
-  if (s.freeShippingThreshold > 0) return { title: "Free shipping", text: `Delhi NCR, ₹${s.freeShippingThreshold.toLocaleString("en-IN")} & above` };
-  return { title: "Pan-India delivery", text: "Shipped across India" };
-};
+/** Which part of the banner photo to keep in view on the collection cards. */
+const COVER_FOCUS: Record<string, string> = { festive: "object-[50%_55%]", "anti-tarnish": "object-[60%_50%]" };
 
 const REVIEWS = [
-  { name: "Ananya Sharma", city: "Jaipur", item: "Virasat Heritage Kada", text: "I've worn my kada in the shower for three months — it still looks brand new. Looks far more expensive than it is." },
+  { name: "Ananya Sharma", city: "Jaipur", item: "Virasat Heritage Kada", text: "I've worn my kada in the shower for three months and it still looks brand new. Looks far more expensive than it is." },
   { name: "Priya Mehta", city: "Mumbai", item: "Kashmiri Chandbali", text: "Wore these to a family function and got compliments all evening. The packaging felt so premium." },
   { name: "Simran Kaur", city: "Chandigarh", item: "Snake Chain Necklace", text: "Finally jewellery that doesn't turn my neck green. Light, elegant and I never take it off." },
 ];
@@ -42,26 +37,23 @@ const INSTA = ["/images/hero/1777999745587-31af0844db6c.jpg", "/images/stock/163
 
 export default function HomePage() {
   const { products, categories, collections, settings } = useCatalog();
-  const [tab, setTab] = useState<"all" | "festive" | "anti-tarnish">("all");
+  const [tab, setTab] = useState("all");
 
   const live = useMemo(() => products.filter((p) => p.status === "ACTIVE"), [products]);
   const homeCats = useMemo(() => categories.filter((c) => c.active && c.showOnHome).sort((a, b) => a.sortOrder - b.sortOrder).slice(0, 8), [categories]);
-  const best = useMemo(() => {
-    const col = collections.find((c) => c.slug === tab);
-    return live.filter((p) => (p.isBestSeller || p.isFeatured) && (!col || p.collectionId === col.id)).slice(0, 8);
-  }, [live, tab, collections]);
+  const loved = useMemo(() => live.filter((p) => p.isBestSeller || p.isFeatured), [live]);
+  const best = useMemo(() => loved.filter((p) => tab === "all" || p.collectionId === tab).slice(0, 8), [loved, tab]);
+  const tabs = [{ id: "all", label: "All" }, ...collections.filter((c) => loved.some((p) => p.collectionId === c.id)).map((c) => ({ id: c.id, label: c.name.replace(/ collection$/i, "") }))];
   const fresh = useMemo(() => [...live].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4), [live]);
 
   return (
     <>
       <HeroSlider />
 
-      <MysteryJarsStrip />
-
       {/* ───────── TRUST STRIP (Light: Ivory Goldish Pink) ───────── */}
       <section className="border-b border-[#ebd8cc] bg-gradient-to-r from-[#fdf8f4] via-[#faf2eb] to-[#fbf1ea]">
-        <div className="hide-scrollbar mx-auto flex max-w-7xl gap-8 overflow-x-auto px-5 py-7 md:grid md:grid-cols-5 md:gap-4 md:px-10 md:py-9">
-          {trustItems(shippingTrust(settings)).map(({ icon: Icon, title, text }) => (
+        <div className="hide-scrollbar mx-auto flex max-w-7xl gap-8 overflow-x-auto px-5 py-7 md:grid md:grid-cols-4 md:gap-4 md:px-10 md:py-9">
+          {TRUST.map(({ icon: Icon, title, text }) => (
             <div key={title} className="flex shrink-0 items-center gap-3.5 md:justify-center">
               <Icon className="h-6 w-6 shrink-0 text-[#c49e49]" strokeWidth={1.25} />
               <div className="leading-tight">
@@ -92,33 +84,28 @@ export default function HomePage() {
         </div>
       </section>
 
+      <MysteryJarsStrip />
+
       {/* ───────── COLLECTIONS (Dark: Black, Dark Brown & Dark Beige) ───────── */}
       <section className="border-y border-[#362923] bg-[#1c1411] py-18 md:py-28 text-ivory">
         <div className="mx-auto w-full max-w-7xl px-5 md:px-10">
-          <motion.div {...rise}><SectionHead eyebrow="Two worlds, one signature" title="Our collections" dark={true} /></motion.div>
-          <div className="grid gap-6 md:grid-cols-2">
-            {[
-              { slug: "festive", img: HERO.jhumka, pos: "object-[50%_55%]", cta: "Explore festive" },
-              { slug: "anti-tarnish", img: HERO.necklace, pos: "object-[60%_50%]", cta: "Explore everyday" },
-            ].map((c, i) => {
-              const col = collections.find((x) => x.slug === c.slug);
-              if (!col) return null;
-              return (
-                <motion.div key={c.slug} {...rise} transition={{ ...rise.transition, delay: i * 0.12 }}>
+          <motion.div {...rise}><SectionHead eyebrow="Shop by collection" title="Our collections" dark={true} /></motion.div>
+          <div className={cn("grid gap-6 md:grid-cols-2", collections.length % 3 === 0 && "lg:grid-cols-3")}>
+            {collections.map((col, i) => (
+                <motion.div key={col.id} {...rise} transition={{ ...rise.transition, delay: (i % 3) * 0.12 }}>
                   <Link href={`/collections/${col.slug}`} className="group relative block aspect-[1/1.08] overflow-hidden bg-[#281d19] md:aspect-[5/6] ring-1 ring-[#c49e49]/30 hover:ring-[#c49e49]/70 transition-all duration-700">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={sized(c.img, 800)} alt={col.name} loading="lazy" className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105", c.pos)} />
+                    <img src={sized(collectionCover(col, products), 800)} alt={col.name} loading="lazy" className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105", COVER_FOCUS[col.slug])} />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#140e0c] via-[#140e0c]/40 to-transparent" />
                     <div className="absolute inset-4 border border-[#e8cca0]/25 transition-all duration-700 group-hover:border-[#d4ae58]/70" />
                     <div className="absolute inset-x-0 bottom-0 p-8 text-ivory md:p-10">
                       <p className="eyebrow !text-[#e8cca0]">{col.tagline}</p>
                       <h3 className="mt-2 font-serif text-4xl md:text-5xl">{col.name}</h3>
-                      <span className="mt-5 inline-flex items-center gap-2 border-b border-[#d4ae58]/80 pb-1 text-[11px] font-semibold uppercase tracking-[0.25em] text-ivory">{c.cta} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
+                      <span className="mt-5 inline-flex items-center gap-2 border-b border-[#d4ae58]/80 pb-1 text-[11px] font-semibold uppercase tracking-[0.25em] text-ivory">Shop now <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
                     </div>
                   </Link>
                 </motion.div>
-              );
-            })}
+            ))}
           </div>
         </div>
       </section>
@@ -178,8 +165,8 @@ export default function HomePage() {
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 md:px-10">
           <motion.div {...rise}><SectionHead eyebrow="Most loved" title="Bestsellers" dark={true} /></motion.div>
-          <div className="mb-10 flex justify-center gap-2">
-            {([["all", "All"], ["festive", "Festive"], ["anti-tarnish", "Anti Tarnish"]] as const).map(([k, l]) => (
+          <div className="mb-10 flex flex-wrap justify-center gap-2">
+            {tabs.map(({ id: k, label: l }) => (
               <button
                 key={k}
                 onClick={() => setTab(k)}

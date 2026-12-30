@@ -28,6 +28,8 @@ interface AdminContextType extends Bootstrap {
   getCategory: (id: string) => Category | undefined;
   saveProduct: (p: Product) => Promise<Product>;
   deleteProduct: (id: string) => Promise<void>;
+  saveCollection: (c: Collection, isNew?: boolean) => Promise<Collection>;
+  deleteCollection: (id: string) => Promise<void>;
   saveCategory: (c: Category, isNew?: boolean) => Promise<Category>;
   deleteCategory: (id: string) => Promise<void>;
   saveCoupon: (c: Coupon, isNew?: boolean) => Promise<Coupon>;
@@ -111,6 +113,17 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       deleteProduct: async (id) => {
         await api(`/api/admin/products/${id}`, { method: "DELETE" });
         void refresh();
+      },
+
+      saveCollection: async (c, isNew) => {
+        const payload = { name: c.name, tagline: c.tagline, description: c.description, imageUrl: c.imageUrl ?? null, sortOrder: c.sortOrder };
+        const r = await api<{ collection: Collection }>(isNew ? "/api/admin/collections" : `/api/admin/collections/${c.id}`, { method: isNew ? "POST" : "PUT", body: payload });
+        setData((d) => ({ ...d, collections: swap(d.collections, r.collection, false).sort((a, b) => a.sortOrder - b.sortOrder) }));
+        return r.collection;
+      },
+      deleteCollection: async (id) => {
+        await api(`/api/admin/collections/${id}`, { method: "DELETE" });
+        setData((d) => ({ ...d, collections: d.collections.filter((c) => c.id !== id) }));
       },
 
       saveCategory: async (c, isNew) => {

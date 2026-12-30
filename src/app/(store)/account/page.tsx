@@ -14,9 +14,9 @@ export default function AccountHome() {
   const { ids } = useWishlist();
   const mine = orders ?? [];
   const stats: [string, string | number, string][] = [
-    ["Orders", orders ? total : "–", "/account/orders"],
+    ["Orders", orders ? total : "…", "/account/orders"],
     ["Wishlist", ids.length, "/wishlist"],
-    ["Total spent", orders ? formatPrice(spent) : "–", "/account/orders"],
+    ["Total spent", orders ? formatPrice(spent) : "…", "/account/orders"],
   ];
   const links = [
     { href: "/account/orders", icon: Package, t: "Track orders", d: "Status, tracking and details" },

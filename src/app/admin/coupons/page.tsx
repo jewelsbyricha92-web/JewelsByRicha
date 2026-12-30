@@ -65,7 +65,7 @@ export default function AdminCoupons() {
             </div>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
               <span><b className="text-ink">{c.type === "PERCENT" ? `${c.value}%` : formatPrice(c.value)}</b> off</span>
-              <span>Min {c.minOrder ? formatPrice(c.minOrder) : "—"}</span>
+              <span>Min {c.minOrder ? formatPrice(c.minOrder) : "-"}</span>
               <span>Used {c.usedCount}{c.usageLimit ? `/${c.usageLimit}` : ""}</span>
               <span className={expired(c) ? "text-red-700" : ""}>{expired(c) ? "Expired" : "Exp"} {c.expiresAt}</span>
               {c.firstOrderOnly && <span>First order only</span>}
@@ -87,8 +87,8 @@ export default function AdminCoupons() {
               <tr key={c.id} className="hover:bg-cream/40">
                 <td className="a-td"><span className="rounded border border-dashed border-gold bg-cream px-2 py-0.5 font-mono text-xs font-semibold tracking-wider text-gold-deep">{c.code}</span><div className="mt-1 text-xs text-muted">{c.description}</div></td>
                 <td className="a-td">{c.type === "PERCENT" ? `${c.value}%` : formatPrice(c.value)}{c.maxDiscount && <div className="text-xs text-muted">up to {formatPrice(c.maxDiscount)}</div>}</td>
-                <td className="a-td">{c.minOrder ? formatPrice(c.minOrder) : "—"}</td>
-                <td className="a-td text-xs text-muted">{[c.firstOrderOnly && "First order only", c.perCustomerLimit && `${c.perCustomerLimit}× per customer`].filter(Boolean).join(" · ") || "—"}</td>
+                <td className="a-td">{c.minOrder ? formatPrice(c.minOrder) : "-"}</td>
+                <td className="a-td text-xs text-muted">{[c.firstOrderOnly && "First order only", c.perCustomerLimit && `${c.perCustomerLimit}× per customer`].filter(Boolean).join(" · ") || "-"}</td>
                 <td className="a-td">{c.usedCount}{c.usageLimit ? ` / ${c.usageLimit}` : ""}</td>
                 <td className={`a-td ${expired(c) ? "text-red-700" : "text-muted"}`}>{c.expiresAt}{expired(c) && <div className="text-xs">expired</div>}</td>
                 <td className="a-td"><Toggle checked={c.active} onChange={(v) => saveCoupon({ ...c, active: v }).catch(fail)} label={`Toggle ${c.code}`} /></td>

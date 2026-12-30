@@ -87,7 +87,7 @@ export function buildOtpEmail(otp: string, purpose: "register" | "reset", s: Sto
       <div style="font:700 34px ${SANS};letter-spacing:12px;padding-left:12px;color:${C.ink}">${esc(otp)}</div>
     </td></tr></table>
     ${p("This code is valid for <b>10 minutes</b> and can be used only once.", "text-align:center")}
-    ${p(`If you didn't ask for this, you can safely ignore this email — nothing will change. For your security, never share this code with anyone, including us.`, `text-align:center;font-size:13px;color:${C.muted}`)}`;
+    ${p(`If you didn't ask for this, you can safely ignore this email and nothing will change. For your security, never share this code with anyone, including us.`, `text-align:center;font-size:13px;color:${C.muted}`)}`;
   return {
     subject: reset ? "Reset your Jewels by Richa password" : `${otp} is your Jewels by Richa verification code`,
     html: layout({ title, preheader: `Your code is ${otp}. It expires in 10 minutes.`, body, s }),
@@ -113,7 +113,7 @@ function itemsTable(o: Order) {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">
     ${line("Subtotal", inr(o.subtotal))}
     ${o.discount ? line(`Discount${o.couponCode ? ` (${esc(o.couponCode)})` : ""}`, `<span style="color:${C.green}">− ${inr(o.discount)}</span>`) : ""}
-    ${line("Shipping", o.shipping ? inr(o.shipping) : `<span style="color:${C.green}">Free</span>`)}
+    ${line("Shipping", inr(o.shipping))}
     <tr><td colspan="2" height="8" style="font-size:0;line-height:0;border-bottom:1px solid ${C.line}">&nbsp;</td></tr>
     <tr><td style="padding-top:12px;font:600 16px ${SANS};color:${C.ink}">Total paid</td><td align="right" style="padding-top:12px;font:700 20px ${SANS};color:${C.ink}">${inr(o.total)}</td></tr>
   </table>`;
@@ -129,7 +129,7 @@ const orderLink = (o: Order) => `${SITE}/account/orders/${encodeURIComponent(o.i
 export function buildOrderConfirmation(o: Order, s: StoreSettings) {
   const first = o.customerName.split(" ")[0];
   const body = `${h1(`Thank you, ${first}!`)}${rule}
-    ${p(`Your order is confirmed and payment has been received. We're getting your jewellery ready — it will be dispatched within 1–2 business days. Delivery time depends on your delivery address.`, "text-align:center")}
+    ${p(`Your order is confirmed and payment has been received. We're getting your jewellery ready, and it will be dispatched within 1 to 2 business days. Delivery time depends on your delivery address.`, "text-align:center")}
     <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:18px auto 24px"><tr>
       <td style="padding:10px 22px;border:1px solid ${C.line};text-align:center;font:12px ${SANS};color:${C.muted}">ORDER NUMBER<br/><b style="font:700 16px ${SANS};color:${C.ink};letter-spacing:1px">${esc(o.id)}</b></td>
       <td style="padding:10px 22px;border:1px solid ${C.line};border-left:0;text-align:center;font:12px ${SANS};color:${C.muted}">PLACED ON<br/><b style="font:700 16px ${SANS};color:${C.ink}">${esc(longDate(o.createdAt))}</b></td></tr></table>
@@ -137,18 +137,18 @@ export function buildOrderConfirmation(o: Order, s: StoreSettings) {
     ${addressCard(o, "Delivering to")}
     ${button(orderLink(o), "View your order")}
     ${p(`We'll email you again with the tracking details as soon as your parcel ships.`, `text-align:center;margin-top:18px;font-size:13px;color:${C.muted}`)}
-    ${p(`<b>Please note:</b> orders can't be cancelled or returned once placed. If a piece arrives damaged, record an unboxing video and email it to us within 48 hours of delivery — we'll replace it free of charge.`, `font-size:12.5px;color:${C.muted};border-top:1px solid ${C.line};padding-top:16px;margin-top:22px`)}`;
+    ${p(`<b>Please note:</b> orders can't be cancelled or returned once placed. If a piece arrives damaged, record an unboxing video and email it to us within 48 hours of delivery and we'll replace it free of charge.`, `font-size:12.5px;color:${C.muted};border-top:1px solid ${C.line};padding-top:16px;margin-top:22px`)}`;
   const lines = o.items.map((i) => `  - ${i.name} x ${i.quantity}  ${inr(i.price * i.quantity)}`).join("\n");
   return {
-    subject: `Order ${o.id} confirmed — Jewels by Richa`,
+    subject: `Order ${o.id} confirmed | Jewels by Richa`,
     html: layout({ title: `Order ${o.id} confirmed`, preheader: `Thank you, ${first}! Your order ${o.id} of ${inr(o.total)} is confirmed.`, body, s }),
-    text: `Thank you, ${first}!\n\nYour order ${o.id} (${longDate(o.createdAt)}) is confirmed.\n\n${lines}\n\nSubtotal ${inr(o.subtotal)}${o.discount ? `\nDiscount -${inr(o.discount)}` : ""}\nShipping ${o.shipping ? inr(o.shipping) : "Free"}\nTotal paid ${inr(o.total)}\n\nDelivering to:\n${o.shippingAddress?.name ?? o.customerName}, ${o.address}\n\nView your order: ${orderLink(o)}`,
+    text: `Thank you, ${first}!\n\nYour order ${o.id} (${longDate(o.createdAt)}) is confirmed.\n\n${lines}\n\nSubtotal ${inr(o.subtotal)}${o.discount ? `\nDiscount -${inr(o.discount)}` : ""}\nShipping ${inr(o.shipping)}\nTotal paid ${inr(o.total)}\n\nDelivering to:\n${o.shippingAddress?.name ?? o.customerName}, ${o.address}\n\nView your order: ${orderLink(o)}`,
   };
 }
 
 export function buildOrderShipped(o: Order, s: StoreSettings) {
   const body = `${h1("Your order is on its way")}${rule}
-    ${p(`Good news, ${esc(o.customerName.split(" ")[0])} — order <b>${esc(o.id)}</b> has been dispatched and is headed to you.`, "text-align:center")}
+    ${p(`Good news, ${esc(o.customerName.split(" ")[0])}. Order <b>${esc(o.id)}</b> has been dispatched and is headed to you.`, "text-align:center")}
     ${
       o.trackingNumber
         ? `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:20px auto"><tr><td align="center" style="background:${C.cream};border:1px dashed ${C.gold};padding:16px 30px">
@@ -162,7 +162,7 @@ export function buildOrderShipped(o: Order, s: StoreSettings) {
     ${button(orderLink(o), "Track your order")}`;
   return {
     subject: `Your order ${o.id} is on its way`,
-    html: layout({ title: "Your order is on its way", preheader: `Order ${o.id} has shipped${o.trackingNumber ? ` — tracking ${o.trackingNumber}` : ""}.`, body, s }),
+    html: layout({ title: "Your order is on its way", preheader: `Order ${o.id} has shipped${o.trackingNumber ? `, tracking ${o.trackingNumber}` : ""}.`, body, s }),
     text: `Your order ${o.id} has shipped.${o.trackingNumber ? `\nTracking number: ${o.trackingNumber}` : ""}\n\nDelivering to: ${o.shippingAddress?.name ?? o.customerName}, ${o.address}\n\nTrack your order: ${orderLink(o)}`,
   };
 }

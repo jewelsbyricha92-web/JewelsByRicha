@@ -20,7 +20,7 @@ const SLIDES = [
         <span className="font-script text-gold-mid">never fades</span>
       </>
     ),
-    text: "Light, skin-friendly pieces that go from the shower to the party — and still shine tomorrow.",
+    text: "Light, skin-friendly pieces that go from the shower to the party, and still shine tomorrow.",
     cta: { label: "Shop anti tarnish", href: "/collections/anti-tarnish" },
     img: HERO.necklace,
     pos: "object-[68%_45%] md:object-[60%_50%]",
@@ -48,7 +48,7 @@ const SLIDES = [
         <span className="font-script text-gold-mid">a story</span>
       </>
     ),
-    text: "Heritage kadas and American-diamond bangles with an heirloom finish — made to be stacked and treasured.",
+    text: "Heritage kadas and American-diamond bangles with an heirloom finish, made to be stacked and treasured.",
     cta: { label: "Shop heritage kada", href: "/collections/festive/heritage-bangle-kada" },
     img: HERO.kadas,
     pos: "object-[50%_50%]",
@@ -58,11 +58,12 @@ const SLIDES = [
 export function HeroSlider() {
   const { jars } = useCatalog();
   const jarPhoto = jars.at(-1)?.images[0];
-  // while jars are on sale they open the carousel
+  // while jars are on sale they are the fourth and last slide
   const slides = jarPhoto
     ? [
+        ...SLIDES,
         {
-          eyebrow: "New · Mystery Jars",
+          eyebrow: "Mystery Jars",
           title: (
             <>
               A surprise
@@ -70,12 +71,11 @@ export function HeroSlider() {
               in <span className="font-script text-gold-mid">every jar</span>
             </>
           ),
-          text: `Pick your budget — from ${formatPrice(jars[0].price)} — and we fill the jar with hand-picked jewellery.`,
-          cta: { label: "Choose your jar", href: MYSTERY_PATH },
+          text: `Jars start at ${formatPrice(jars[0].price)}. Choose one by price and we fill it with jewellery from our shop.`,
+          cta: { label: "See the jars", href: MYSTERY_PATH },
           img: jarPhoto,
           pos: "max-md:object-contain max-md:object-top max-md:px-12 md:object-[50%_45%]",
         },
-        ...SLIDES,
       ]
     : SLIDES;
   const count = slides.length;

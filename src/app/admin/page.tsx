@@ -36,7 +36,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <PageHeader title="Dashboard" subtitle="Snapshot of your store — last 30 days" />
+      <PageHeader title="Dashboard" subtitle="Snapshot of your store, last 30 days" />
 
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <StatCard label="Revenue" value={formatPrice(s.revenue)} hint={`Avg. order ${formatPrice(s.avgOrder)}`} icon={IndianRupee} />

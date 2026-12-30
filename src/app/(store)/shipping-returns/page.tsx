@@ -33,10 +33,10 @@ export default async function ShippingReturns() {
         <ul>
           <li>We deliver across India.</li>
           <li>Shipping is charged per order, based on your delivery PIN code. The exact charge is shown at checkout before you pay.</li>
-          <li>Orders are packed and dispatched within 1–2 business days of payment.</li>
+          <li>Orders are packed and dispatched within 1 to 2 business days of payment.</li>
           <li>Delivery time after dispatch depends on your delivery address. Remote areas may take a little longer.</li>
           <li>Once your order ships we email you the tracking number, and you can also find it under My account → Orders.</li>
-          <li>Please enter a complete address and a working phone number — the courier will call you before delivery.</li>
+          <li>Please enter a complete address and a working phone number, as the courier will call you before delivery.</li>
         </ul>
       </section>
 

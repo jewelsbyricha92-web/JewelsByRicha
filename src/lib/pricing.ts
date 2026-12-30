@@ -43,15 +43,6 @@ export function shippingCharge(region: ShippingRegion, amount: number, s: Shippi
   return s.shippingRates[region];
 }
 
-export function freeShippingText(s: Shipping) {
-  if (s.shippingRates.delhiNcr === 0) return "Free shipping across Delhi NCR";
-  if (hasThreshold(s)) return `Free shipping in Delhi NCR on orders of ₹${s.freeShippingThreshold.toLocaleString("en-IN")} & above`;
-  return "We ship across India";
-}
-
-/** Rupees still to add before a Delhi NCR order ships free; null when there is no such amount to reach. */
-export const toFreeShipping = (amount: number, s: Shipping) => (hasThreshold(s) ? Math.max(s.freeShippingThreshold - amount, 0) : null);
-
 /** `shipping` is null until the delivery PIN code is known, and `total` then excludes it. */
 export function computeTotals(subtotal: number, discount: number, s: Shipping, pincode = "") {
   const after = subtotal - discount;

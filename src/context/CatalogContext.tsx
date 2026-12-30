@@ -7,6 +7,7 @@
 
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import type { CatalogData, Category, Collection, Product, StoreSettings } from "@/types/shop";
+import { shopCollections } from "@/lib/catalog";
 import { MYSTERY_SLUG } from "@/lib/mystery";
 
 interface CatalogContextType {
@@ -28,10 +29,11 @@ export function CatalogProvider({ data, children }: { data: CatalogData; childre
   const getProduct = useCallback((id: string) => data.products.find((p) => p.id === id), [data.products]);
   const value = useMemo<CatalogContextType>(() => {
     const jarCollection = data.collections.find((c) => c.slug === MYSTERY_SLUG)?.id;
+    const collections = shopCollections(data);
     return {
       settings: data.settings,
-      collections: data.collections.filter((c) => c.id !== jarCollection),
-      categories: data.categories.filter((c) => c.collectionId !== jarCollection),
+      collections,
+      categories: data.categories.filter((c) => collections.some((x) => x.id === c.collectionId)),
       products: data.products.filter((p) => p.collectionId !== jarCollection),
       jars: data.products.filter((p) => p.collectionId === jarCollection).sort((a, b) => a.price - b.price),
       ready: true,
