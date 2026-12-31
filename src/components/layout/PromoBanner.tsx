@@ -7,8 +7,12 @@ import { MYSTERY_PATH } from "@/lib/mystery";
 import Link from "@/components/ui/Link";
 
 export function PromoBanner() {
-  const { jars } = useCatalog();
+  const { jars, offers } = useCatalog();
+  // pages are cached for up to a day, so an offer that has ended since is dropped in the browser
+  const [now, setNow] = useState(0);
+  useEffect(() => setNow(Date.now()), []);
   const messages: { text: string; href?: string }[] = [
+    ...offers.filter((o) => Date.parse(o.endsAt) > now).map((o) => ({ text: `${o.text} · Code ${o.code}` })),
     { text: "Anti-tarnish · Waterproof · Premium quality" },
     { text: "Gift-ready packaging · Free replacement on damaged items" },
     ...(jars.length ? [{ text: `Mystery Jars from ${formatPrice(jars[0].price)}`, href: MYSTERY_PATH }] : []),

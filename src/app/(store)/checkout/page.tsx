@@ -4,7 +4,7 @@ import Link from "@/components/ui/Link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { loadRazorpay } from "@/lib/client/pay";
-import { BadgeCheck, ChevronDown, Lock, ShieldCheck, Tag } from "lucide-react";
+import { BadgeCheck, ChevronDown, Lock, ShieldCheck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { useAuth } from "@/context/AuthContext";
@@ -14,7 +14,8 @@ import { api, ApiClientError } from "@/lib/client/api";
 import { cn, formatPrice } from "@/lib/utils";
 import { ProductVisual } from "@/components/ui/ProductVisual";
 import { CheckoutSteps } from "@/components/ui/CheckoutSteps";
-import type { Order, SavedAddress, SessionUser } from "@/types/shop";
+import { CouponBox } from "@/components/checkout/CouponBox";
+import type { CouponOption, Order, SavedAddress, SessionUser } from "@/types/shop";
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart, ready } = useCart();
@@ -25,7 +26,8 @@ export default function CheckoutPage() {
 
   const [form, setForm] = useState({ name: "", email: "", phone: "", line: "", city: "", state: "", pincode: "" });
   const [saved, setSaved] = useState<SavedAddress[]>([]);
-  const [code, setCode] = useState("");
+  const [coupons, setCoupons] = useState<CouponOption[]>([]);
+  const [couponBusy, setCouponBusy] = useState(false);
   const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
   const [couponMsg, setCouponMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -112,7 +114,21 @@ export default function CheckoutPage() {
     }
   };
 
-  // an applied coupon is re-checked whenever the bag changes
+  // the coupon list, with which ones fit this bag and customer
+  const userId = user?.id;
+  useEffect(() => {
+    if (!ready || !authReady || lines.length === 0) return;
+    let cancelled = false;
+    api<{ coupons: CouponOption[] }>("/api/coupons/available", { method: "POST", body: { lines } })
+      .then((r) => !cancelled && setCoupons(r.coupons))
+      .catch(() => !cancelled && setCoupons([])); // a code can still be typed
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, authReady, subtotal, userId]);
+
+  // an applied coupon is re-checked whenever the bag changes or the customer signs in
   useEffect(() => {
     if (!applied) return;
     let cancelled = false;
@@ -127,23 +143,26 @@ export default function CheckoutPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [subtotal]);
+  }, [subtotal, userId]);
 
   const totals = computeTotals(subtotal, applied?.discount ?? 0, settings, form.pincode);
   const ncrFreeFrom = totals.region === "delhiNcr" && totals.shipping ? (settings.freeShippingThreshold || null) : null;
   const regionLabel = SHIPPING_REGIONS.find((r) => r.key === totals.region)?.label;
 
-  const apply = async () => {
-    if (!code.trim()) return;
+  const apply = async (code: string) => {
+    setCouponBusy(true);
     try {
       const r = await api<{ code: string; discount: number }>("/api/coupons/validate", { method: "POST", body: { code, lines, email: form.email || undefined } });
       setApplied({ code: r.code, discount: r.discount });
       setCouponMsg({ ok: true, text: `${r.code} applied, you save ${formatPrice(r.discount)}` });
     } catch (e) {
-      setApplied(null);
+      // a coupon that is already applied stays
       setCouponMsg({ ok: false, text: e instanceof Error ? e.message : "Could not apply this coupon" });
+    } finally {
+      setCouponBusy(false);
     }
   };
+  const couponBox = <CouponBox options={coupons} applied={applied?.code ?? null} msg={couponMsg} busy={couponBusy} onApply={apply} onRemove={() => { setApplied(null); setCouponMsg(null); }} />;
 
   if (!ready || !authReady) return <div className="py-32 text-center text-muted">Loading…</div>;
 
@@ -234,8 +253,7 @@ export default function CheckoutPage() {
 
   const payLabel = busy ? "Processing…" : totals.shipping === null ? "Pay now" : `Pay ${formatPrice(totals.total)}`;
 
-  const summary = (
-    <>
+  const bag = (
       <ul className="mb-5 space-y-4">
         {items.map(({ product, quantity }) => (
           <li key={product.id} className="flex items-center gap-3 text-sm">
@@ -249,15 +267,9 @@ export default function CheckoutPage() {
         ))}
       </ul>
 
-      <div className="mb-2 flex gap-2">
-        <div className="relative flex-1">
-          <Tag className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Coupon code" className="input !pl-9 uppercase" />
-        </div>
-        <button type="button" onClick={apply} className="btn-outline !px-5">Apply</button>
-      </div>
-      {couponMsg && <p className={cn("mb-3 text-xs", couponMsg.ok ? "text-emerald-700" : "text-red-700")}>{couponMsg.text}</p>}
+  );
 
+  const amounts = (
       <dl className="space-y-2.5 border-t border-line pt-4 text-sm">
         <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatPrice(totals.subtotal)}</dd></div>
         {totals.discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Discount ({applied?.code})</dt><dd>-{formatPrice(totals.discount)}</dd></div>}
@@ -271,7 +283,6 @@ export default function CheckoutPage() {
         </div>
         <div className="flex justify-between border-t border-line pt-3 text-lg font-medium"><dt>Total</dt><dd>{formatPrice(totals.total)}</dd></div>
       </dl>
-    </>
   );
 
   return (
@@ -283,7 +294,7 @@ export default function CheckoutPage() {
           <span className="flex items-center gap-2 text-gold-deep">{showSummary ? "Hide" : "Show"} order summary <ChevronDown className={cn("h-4 w-4 transition-transform", showSummary && "rotate-180")} /></span>
           <span className="text-base font-medium">{formatPrice(totals.total)}</span>
         </button>
-        {showSummary && <div className="border-t border-line p-4">{summary}</div>}
+        {showSummary && <div className="border-t border-line p-4">{bag}{amounts}</div>}
       </div>
 
       {error && <div role="alert" className="mb-6 border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
@@ -358,6 +369,12 @@ export default function CheckoutPage() {
             </div>
           </section>
 
+          {/* phones: the order summary is folded away, so coupons get their own place */}
+          <section className="border border-line bg-white p-5 md:p-8 lg:hidden">
+            <h2 className="mb-4 font-serif text-2xl">Coupons</h2>
+            {couponBox}
+          </section>
+
           <section className="border border-line bg-white p-5 md:p-8">
             <h2 className="mb-5 flex items-center gap-3 font-serif text-2xl"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink font-sans text-xs text-ivory">2</span> Payment</h2>
             <div className="flex items-center gap-4 border border-gold bg-cream p-4">
@@ -377,7 +394,10 @@ export default function CheckoutPage() {
 
         <aside className="hidden h-fit border border-line bg-white p-6 lg:sticky lg:top-28 lg:block">
           <h2 className="mb-5 font-serif text-2xl">Your order</h2>
-          {summary}
+          {bag}
+          <h3 className="label">Coupons</h3>
+          {couponBox}
+          {amounts}
           <button disabled={busy} className="btn-gold mt-6 w-full">{payLabel}</button>
         </aside>
       </div>

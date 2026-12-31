@@ -50,7 +50,7 @@ export default function AdminCoupons() {
 
   return (
     <div>
-      <PageHeader title="Coupons" subtitle="Discount codes customers can apply at checkout" actions={<button className="a-btn-dark" onClick={() => { setError(null); setEditing({ isNew: true, c: { ...BLANK, expiresAt: defaultExpiry() } }); }}><Plus className="h-4 w-4" /> New coupon</button>} />
+      <PageHeader title="Coupons" subtitle="Active coupons are shown to every customer in the announcement bar and at checkout" actions={<button className="a-btn-dark" onClick={() => { setError(null); setEditing({ isNew: true, c: { ...BLANK, expiresAt: defaultExpiry() } }); }}><Plus className="h-4 w-4" /> New coupon</button>} />
 
       <ul className="space-y-3 md:hidden">
         {coupons.length === 0 && <li className="a-card p-8 text-center text-sm text-muted">No coupons yet.</li>}

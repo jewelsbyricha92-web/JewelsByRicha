@@ -149,7 +149,24 @@ export interface StoreSettings {
   lowStockThreshold: number;
 }
 
+/** A running offer, shown in the announcement bar. */
+export interface Offer {
+  code: string;
+  text: string;
+  endsAt: string; // ISO time
+}
+
+/** A coupon in the checkout list; `reason` says why it can't be used on this order. */
+export interface CouponOption {
+  code: string;
+  description: string;
+  eligible: boolean;
+  discount: number;
+  reason?: string;
+}
+
 export interface CatalogData {
+  offers: Offer[];
   collections: Collection[];
   categories: Category[];
   products: Product[];

@@ -6,7 +6,7 @@
  */
 
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
-import type { CatalogData, Category, Collection, Product, StoreSettings } from "@/types/shop";
+import type { CatalogData, Category, Collection, Offer, Product, StoreSettings } from "@/types/shop";
 import { shopCollections } from "@/lib/catalog";
 import { MYSTERY_SLUG } from "@/lib/mystery";
 
@@ -17,6 +17,7 @@ interface CatalogContextType {
   /** Mystery Jars, cheapest first. They are not part of `products`, `categories` or `collections`. */
   jars: Product[];
   settings: StoreSettings;
+  offers: Offer[];
   ready: boolean;
   getCategory: (id: string) => Category | undefined;
   getProduct: (id: string) => Product | undefined;
@@ -32,6 +33,7 @@ export function CatalogProvider({ data, children }: { data: CatalogData; childre
     const collections = shopCollections(data);
     return {
       settings: data.settings,
+      offers: data.offers,
       collections,
       categories: data.categories.filter((c) => collections.some((x) => x.id === c.collectionId)),
       products: data.products.filter((p) => p.collectionId !== jarCollection),
